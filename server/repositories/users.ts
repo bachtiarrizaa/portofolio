@@ -15,6 +15,19 @@ export class UserRepository {
 
     return user ?? null
   }
+
+  async findByUserId(id: string) {
+    const [user] = await db
+      .select({
+        id: users.id,
+        email: users.email,
+      })
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1)
+
+    return user ?? null
+  }
 }
 
 export const userRepository = new UserRepository()

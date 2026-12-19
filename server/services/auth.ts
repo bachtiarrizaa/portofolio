@@ -4,6 +4,21 @@ import { sessionRepository, type SessionRepository } from '../repositories/sessi
 import { userRepository, type UserRepository } from '../repositories/users'
 import { jwtService, type JwtService } from '../utils/jwt'
 
+type LoginResult = {
+  authResponse: AuthResponse
+  refreshToken: string
+}
+
+type RefreshResult = {
+  authResponse: RefreshResponse
+  refreshToken: string
+}
+
+type AuthSession = {
+  userId: string
+  sessionId: string
+}
+
 export class AuthService {
   constructor(
     private readonly userRepository: UserRepository,
@@ -11,22 +26,24 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto): Promise<LoginResult | null> {
     const user = await this.userRepository.findByEmail(loginDto.email)
 
     if (!user || !(await argon2.verify(user.passwordHash, loginDto.password))) return null
 
     const session = await this.sessionRepository.create(user.id, this.sessionExpiry())
     const { accessToken, refreshToken } = this.signTokens(session)
-    const authResponse: AuthResponse = {
-      user: { id: user.id, email: user.email },
-      accessToken,
-    }
 
-    return { authResponse, refreshToken }
+    return {
+      authResponse: {
+        user: { id: user.id, email: user.email },
+        accessToken,
+      },
+      refreshToken,
+    }
   }
 
-  async refresh(oldRefreshToken: string) {
+  async refresh(oldRefreshToken: string): Promise<RefreshResult | null> {
     const payload = this.jwtService.verifyRefreshToken(oldRefreshToken)
 
     if (!payload) return null
@@ -35,9 +52,8 @@ export class AuthService {
 
     if (newSession) {
       const { accessToken, refreshToken } = this.signTokens(newSession)
-      const authResponse: RefreshResponse = { accessToken }
 
-      return { authResponse, refreshToken }
+      return { authResponse: { accessToken }, refreshToken }
     }
 
     const oldSession = await this.sessionRepository.findById(payload.sessionId)
@@ -47,7 +63,7 @@ export class AuthService {
     return null
   }
 
-  async authenticate(accessToken: string) {
+  async authenticate(accessToken: string): Promise<AuthSession | null> {
     const payload = this.jwtService.verifyAccessToken(accessToken)
 
     if (!payload) return null
@@ -57,7 +73,7 @@ export class AuthService {
     return session ? { userId: session.userId, sessionId: session.id } : null
   }
 
-  async logout(sessionId: string) {
+  async logout(sessionId: string): Promise<void> {
     await this.sessionRepository.revoke(sessionId)
   }
 
