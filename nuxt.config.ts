@@ -1,15 +1,26 @@
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://nuxt.com/docs/api/configuration/nuxt-config
+const apiErrorHandler = fileURLToPath(new URL('./server/error-handler.ts', import.meta.url))
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  // modules: ['@nuxt/ui', 'nuxt-auth-utils'],
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
   },
   runtimeConfig: {
     databaseUrl: '',
+    jwtAccessSecret: '',
+    jwtRefreshSecret: '',
+    jwtAccessMaxAgeMinutes: 15,
+    jwtRefreshMaxAgeDays: 7,
+  },
+  hooks: {
+    // Dipasang lewat hook supaya error handler bawaan Nuxt tetap ada untuk halaman.
+    'nitro:init'(nitro) {
+      nitro.options.errorHandler = [apiErrorHandler, nitro.options.errorHandler].flat()
+    },
   },
 })
