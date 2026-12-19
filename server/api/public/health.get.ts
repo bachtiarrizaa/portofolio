@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
   await db.execute(sql`SELECT 1`)
 
-  return { status: 'ok' }
+  return apiSuccess(event, 'SUCCESS', 'Service is healthy', null)
 })

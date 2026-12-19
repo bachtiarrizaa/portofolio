@@ -12,7 +12,7 @@ export async function usersSeed(db: NodePgDatabase) {
   }
 
   if (password.length < 8) {
-    throw new Error('SEED_ADMIN_PASSWORD must be at leats 8 characters')
+    throw new Error('SEED_ADMIN_PASSWORD must be at least 8 characters')
   }
 
   const passwordHash = await argon2.hash(password)
