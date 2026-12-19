@@ -15,6 +15,20 @@
       "when": 1797676802674,
       "tag": "0001_create_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797688779652,
+      "tag": "0002_create_experiences",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797691231393,
+      "tag": "0003_add_experiences_unique",
+      "breakpoints": true
     }
   ]
 }

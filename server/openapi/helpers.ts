@@ -2,14 +2,21 @@ import { z } from 'zod'
 import type { ErrorCode, SuccessCode } from '#shared/types/api'
 import { errorCodes, successCodes } from '#shared/utils/api-codes'
 
-function jsonContent(schema: z.ZodType) {
-  const { $schema, ...jsonSchema } = z.toJSONSchema(schema)
+function jsonContent(schema: z.ZodType, io: 'input' | 'output' = 'output') {
+  const { $schema, ...jsonSchema } = z.toJSONSchema(schema, { io })
 
   return { 'application/json': { schema: jsonSchema } }
 }
 
 export function jsonBody(schema: z.ZodType) {
-  return { required: true, content: jsonContent(schema) }
+  return { required: true, content: jsonContent(schema, 'input') }
+}
+
+export const idParam = {
+  name: 'id',
+  in: 'path',
+  required: true,
+  schema: { type: 'string', format: 'uuid' },
 }
 
 export function apiResponses(successCode: SuccessCode, data: z.ZodType, errors: ErrorCode[] = []) {
