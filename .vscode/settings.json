@@ -1,0 +1,7 @@
+{
+  "prettier.requireConfig": true,
+  "[vue][typescript][javascript][json][jsonc][css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  }
+}
