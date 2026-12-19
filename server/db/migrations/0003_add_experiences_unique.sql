@@ -1,0 +1,1 @@
+ALTER TABLE "experiences" ADD CONSTRAINT "experiences_unique" UNIQUE("company","position","started_on");

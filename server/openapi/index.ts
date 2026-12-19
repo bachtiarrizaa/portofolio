@@ -1,4 +1,5 @@
 import { authPaths } from './auth'
+import { experiencePaths } from './experience'
 import { profilePaths } from './profile'
 
 export const openApiDocument = {
@@ -10,6 +11,7 @@ export const openApiDocument = {
   tags: [
     { name: 'Auth', description: 'Admin login and session' },
     { name: 'Profile', description: 'Current user' },
+    { name: 'Experiences', description: 'Work history' },
   ],
   components: {
     securitySchemes: {
@@ -19,5 +21,6 @@ export const openApiDocument = {
   paths: {
     ...authPaths,
     ...profilePaths,
+    ...experiencePaths,
   },
 }
