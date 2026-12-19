@@ -1,7 +1,5 @@
 <template>
-  <UMain>
-    <UContainer class="py-8">
-      <slot />
-    </UContainer>
-  </UMain>
+  <main class="mx-auto max-w-5xl px-4 py-8">
+    <slot />
+  </main>
 </template>
