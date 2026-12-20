@@ -29,6 +29,13 @@
       "when": 1797691231393,
       "tag": "0003_add_experiences_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797771527260,
+      "tag": "0004_create_educations",
+      "breakpoints": true
     }
   ]
 }
