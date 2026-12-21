@@ -4,11 +4,16 @@ import tailwindcss from '@tailwindcss/vite'
 const apiErrorHandler = fileURLToPath(new URL('./server/error-handler.ts', import.meta.url))
 
 export default defineNuxtConfig({
+  modules: ['shadcn-nuxt'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', 'vue-sonner/style.css'],
   vite: {
     plugins: [tailwindcss()],
+  },
+  shadcn: {
+    prefix: '',
+    componentDir: '@/components/ui',
   },
   runtimeConfig: {
     databaseUrl: '',
