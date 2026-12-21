@@ -6,35 +6,85 @@ import { Card, CardContent } from '@/components/ui/card'
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Eye, EyeOff } from '@lucide/vue'
+import { Eye, EyeOff, LoaderCircle } from '@lucide/vue'
+import { z } from 'zod'
+import type { FieldErrors } from '#shared/types/api'
+import { loginSchema } from '#shared/schemas/auth'
+import { useAuth } from '../composables/useAuth'
 
 const props = defineProps<{
   class?: HTMLAttributes['class']
 }>()
 
+const emit = defineEmits<{
+  success: [message: string]
+}>()
+
+const { login } = useAuth()
+
+const form = reactive({ email: '', password: '' })
+const fieldErrors = ref<FieldErrors>({})
+const isSubmitting = ref(false)
 const showPassword = ref(false)
+
+async function onSubmit() {
+  const parsed = loginSchema.safeParse(form)
+
+  if (!parsed.success) {
+    fieldErrors.value = z.flattenError(parsed.error).fieldErrors
+    return
+  }
+
+  fieldErrors.value = {}
+  isSubmitting.value = true
+
+  try {
+    const message = await login(parsed.data)
+    emit('success', message)
+  } catch (error) {
+    const apiError = toApiError(error)
+
+    if (apiError?.errors) fieldErrors.value = apiError.errors
+
+    notify.error(apiError?.message ?? 'Something went wrong. Please try again.')
+  } finally {
+    isSubmitting.value = false
+  }
+}
 </script>
 
 <template>
   <div :class="cn('flex flex-col gap-6', props.class)">
     <Card class="overflow-hidden p-0">
       <CardContent class="grid p-0 md:grid-cols-2">
-        <form class="p-6 md:p-8">
+        <form class="p-6 md:p-8" novalidate @submit.prevent="onSubmit">
           <FieldGroup>
             <div class="flex flex-col items-center gap-2 text-center">
               <h1 class="text-2xl font-bold">Welcome back</h1>
               <p class="text-muted-foreground text-balance">Login to your Acme Inc account</p>
             </div>
-            <Field>
+            <Field :data-invalid="!!fieldErrors.email || undefined">
               <FieldLabel for="email"> Email </FieldLabel>
-              <Input id="email" type="email" placeholder="m@example.com" required />
+              <Input
+                id="email"
+                v-model="form.email"
+                type="email"
+                placeholder="m@example.com"
+                autocomplete="email"
+                required
+                :disabled="isSubmitting"
+                :aria-invalid="!!fieldErrors.email || undefined"
+                :aria-describedby="fieldErrors.email ? 'email-error' : undefined"
+              />
+              <FieldError id="email-error" :errors="fieldErrors.email" />
             </Field>
-            <Field>
+            <Field :data-invalid="!!fieldErrors.password || undefined">
               <div class="flex items-center">
                 <FieldLabel for="password"> Password </FieldLabel>
                 <a href="#" class="text-primary ml-auto text-sm underline-offset-2 hover:underline">
@@ -44,11 +94,15 @@ const showPassword = ref(false)
               <div class="relative">
                 <Input
                   id="password"
+                  v-model="form.password"
                   :type="showPassword ? 'text' : 'password'"
                   placeholder="••••••••"
                   autocomplete="current-password"
                   class="pr-9"
                   required
+                  :disabled="isSubmitting"
+                  :aria-invalid="!!fieldErrors.password || undefined"
+                  :aria-describedby="fieldErrors.password ? 'password-error' : undefined"
                 />
                 <Button
                   type="button"
@@ -57,15 +111,23 @@ const showPassword = ref(false)
                   class="text-muted-foreground absolute inset-y-0 right-0.5 my-auto"
                   :aria-label="showPassword ? 'Hide password' : 'Show password'"
                   :aria-pressed="showPassword"
+                  :disabled="isSubmitting"
                   @click="showPassword = !showPassword"
                 >
                   <EyeOff v-if="showPassword" aria-hidden="true" />
                   <Eye v-else aria-hidden="true" />
                 </Button>
               </div>
+              <FieldError id="password-error" :errors="fieldErrors.password" />
             </Field>
             <Field>
-              <Button type="submit"> Login </Button>
+              <Button type="submit" :disabled="isSubmitting" :aria-busy="isSubmitting">
+                <template v-if="isSubmitting">
+                  <LoaderCircle class="animate-spin" aria-hidden="true" />
+                  <span class="sr-only">Signing in</span>
+                </template>
+                <template v-else>Login</template>
+              </Button>
             </Field>
             <FieldSeparator class="*:data-[slot=field-separator-content]:bg-card">
               Or continue with
