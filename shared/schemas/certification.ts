@@ -1,0 +1,25 @@
+import { z } from 'zod'
+
+export const certificationSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Certification name is required').max(200),
+    issuer: z.string().trim().min(1, 'Issuer name is required').max(200),
+    issuedOn: z.iso.date('Issued date must be YYYY-MM-DD'),
+    expiresOn: z.iso.date('Expiry date must be YYYY-MM-DD').nullable().default(null),
+    credentialUrl: z.url('Credential URL must be a valid URL').nullable().default(null),
+    credentialFile: z.string().trim().nullable().default(null),
+  })
+  .refine((data) => !data.expiresOn || data.expiresOn >= data.issuedOn, {
+    path: ['expiresOn'],
+    message: 'Expiry date must be on or after issued date',
+  })
+
+export const certificationResponseSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  issuer: z.string(),
+  issuedOn: z.iso.date(),
+  expiresOn: z.iso.date().nullable(),
+  credentialUrl: z.string().nullable(),
+  credentialFile: z.string().nullable(),
+})
