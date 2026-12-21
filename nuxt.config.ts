@@ -7,7 +7,7 @@ export default defineNuxtConfig({
   modules: ['shadcn-nuxt'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', 'vue-sonner/style.css'],
   vite: {
     plugins: [tailwindcss()],
   },

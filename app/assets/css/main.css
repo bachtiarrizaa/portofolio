@@ -127,7 +127,6 @@
     @apply bg-background text-foreground;
     @apply font-sans;
     }
-  /* Tailwind v4 tidak lagi memberi cursor pointer bawaan ke tombol. */
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
