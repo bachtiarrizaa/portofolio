@@ -1,4 +1,4 @@
-import { educationService } from '~~/server/services/education'
+import { educationService } from '../../../services/education'
 
 export default defineEventHandler(async (event) => {
   const id = getIdParam(event)

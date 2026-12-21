@@ -1,6 +1,6 @@
 import { desc, eq } from 'drizzle-orm'
 import { educations } from '../db/schema/educations'
-import type { CreateEducationDto, UpdateEducationDto } from '~~/shared/types/education'
+import type { CreateEducationDto, UpdateEducationDto } from '#shared/types/education'
 
 const educationColumns = {
   id: educations.id,
@@ -60,4 +60,4 @@ export class EducationRepository {
   }
 }
 
-export const educationsRepository = new EducationRepository()
+export const educationRepository = new EducationRepository()

@@ -1,6 +1,6 @@
 import { desc, eq } from 'drizzle-orm'
-import type { ExperienceDto } from '#shared/types/experience'
 import { experiences } from '../db/schema/experiences'
+import type { CreateExperienceDto, UpdateExperienceDto } from '#shared/types/experience'
 
 const experienceColumns = {
   id: experiences.id,
@@ -30,19 +30,19 @@ export class ExperienceRepository {
     return experience ?? null
   }
 
-  async create(experienceDto: ExperienceDto) {
+  async create(createExperienceDto: CreateExperienceDto) {
     const [experience] = await db
       .insert(experiences)
-      .values(experienceDto)
+      .values(createExperienceDto)
       .returning(experienceColumns)
 
     return experience!
   }
 
-  async update(id: string, experienceDto: ExperienceDto) {
+  async update(id: string, updateExperienceDto: UpdateExperienceDto) {
     const [experience] = await db
       .update(experiences)
-      .set(experienceDto)
+      .set(updateExperienceDto)
       .where(eq(experiences.id, id))
       .returning(experienceColumns)
 
