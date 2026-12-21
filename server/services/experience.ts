@@ -1,4 +1,8 @@
-import type { ExperienceDto, ExperienceResponse } from '#shared/types/experience'
+import type {
+  CreateExperienceDto,
+  ExperienceResponse,
+  UpdateExperienceDto,
+} from '#shared/types/experience'
 import { experienceRepository, type ExperienceRepository } from '../repositories/experiences'
 
 export class ExperienceService {
@@ -8,25 +12,33 @@ export class ExperienceService {
     return this.experienceRepository.findAll()
   }
 
-  async getExperience(id: string): Promise<ExperienceResponse | null> {
-    return this.experienceRepository.findById(id)
+  async getExperienceById(id: string): Promise<ExperienceResponse> {
+    const experience = await this.experienceRepository.findById(id)
+
+    if (!experience) throw apiError('NOT_FOUND', 'Experience not found')
+
+    return experience
   }
 
-  async createExperience(experienceDto: ExperienceDto): Promise<ExperienceResponse> {
-    return this.experienceRepository.create(experienceDto)
+  async createExperience(createExperienceDto: CreateExperienceDto): Promise<ExperienceResponse> {
+    return this.experienceRepository.create(createExperienceDto)
   }
 
   async updateExperience(
     id: string,
-    experienceDto: ExperienceDto,
-  ): Promise<ExperienceResponse | null> {
-    return this.experienceRepository.update(id, experienceDto)
+    updateExperienceDto: UpdateExperienceDto,
+  ): Promise<ExperienceResponse> {
+    const experience = await this.experienceRepository.update(id, updateExperienceDto)
+
+    if (!experience) throw apiError('NOT_FOUND', 'Experience not found')
+
+    return experience
   }
 
-  async deleteExperience(id: string): Promise<boolean> {
+  async deleteExperience(id: string): Promise<void> {
     const deleted = await this.experienceRepository.delete(id)
 
-    return deleted !== null
+    if (!deleted) throw apiError('NOT_FOUND', 'Experience not found')
   }
 }
 

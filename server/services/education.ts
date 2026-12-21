@@ -2,8 +2,8 @@ import type {
   CreateEducationDto,
   EducationResponse,
   UpdateEducationDto,
-} from '~~/shared/types/education'
-import { type EducationRepository, educationsRepository } from '../repositories/educations'
+} from '#shared/types/education'
+import { type EducationRepository, educationRepository } from '../repositories/educations'
 
 export class EducationService {
   constructor(private readonly educationRepository: EducationRepository) {}
@@ -12,7 +12,7 @@ export class EducationService {
     return this.educationRepository.findAll()
   }
 
-  async getEducationById(id: string): Promise<EducationResponse | null> {
+  async getEducationById(id: string): Promise<EducationResponse> {
     const education = await this.educationRepository.findById(id)
 
     if (!education) throw apiError('NOT_FOUND', 'Education not found')
@@ -28,8 +28,6 @@ export class EducationService {
     id: string,
     updateEducationDto: UpdateEducationDto,
   ): Promise<EducationResponse> {
-    await this.getEducationById(id)
-
     const education = await this.educationRepository.update(id, updateEducationDto)
 
     if (!education) throw apiError('NOT_FOUND', 'Education not found')
@@ -44,4 +42,4 @@ export class EducationService {
   }
 }
 
-export const educationService = new EducationService(educationsRepository)
+export const educationService = new EducationService(educationRepository)
