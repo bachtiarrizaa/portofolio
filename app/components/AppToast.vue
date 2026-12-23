@@ -42,7 +42,7 @@ const variant = computed(() => variants[props.type])
     </div>
 
     <div class="min-w-0 flex-1 px-4 py-2">
-      <p :class="['font-medium', variant.text]">{{ title ?? variant.title }}</p>
+      <p :class="['text-sm font-medium', variant.text]">{{ title ?? variant.title }}</p>
       <p class="text-muted-foreground text-sm">{{ message }}</p>
     </div>
 
