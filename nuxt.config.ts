@@ -11,6 +11,9 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  routeRules: {
+    '/admin/**': { ssr: false },
+  },
   shadcn: {
     prefix: '',
     componentDir: '@/components/ui',
