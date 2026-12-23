@@ -25,7 +25,9 @@ const itemClass =
 
 <template>
   <SidebarGroup>
-    <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
+    <SidebarGroupLabel class="text-[11px] tracking-wider uppercase">{{
+      group.label
+    }}</SidebarGroupLabel>
     <SidebarMenu>
       <template v-for="item in group.items" :key="item.title">
         <Collapsible
