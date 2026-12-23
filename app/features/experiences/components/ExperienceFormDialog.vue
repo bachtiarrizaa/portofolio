@@ -168,9 +168,12 @@ function onSubmit() {
           <DialogClose as-child>
             <Button type="button" variant="outline" :disabled="isSubmitting">Cancel</Button>
           </DialogClose>
-          <Button type="submit" :disabled="isSubmitting">
-            <LoaderCircle v-if="isSubmitting" class="animate-spin" />
-            {{ isEdit ? 'Save changes' : 'Save' }}
+          <Button type="submit" class="relative" :disabled="isSubmitting" :aria-busy="isSubmitting">
+            <span :class="{ invisible: isSubmitting }">{{ isEdit ? 'Save changes' : 'Save' }}</span>
+            <template v-if="isSubmitting">
+              <LoaderCircle class="absolute animate-spin" aria-hidden="true" />
+              <span class="sr-only">Saving</span>
+            </template>
           </Button>
         </DialogFooter>
       </form>

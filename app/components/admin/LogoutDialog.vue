@@ -45,9 +45,17 @@ async function onConfirm() {
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel :disabled="isLoggingOut">Cancel</AlertDialogCancel>
-        <Button :disabled="isLoggingOut" @click="onConfirm">
-          <LoaderCircle v-if="isLoggingOut" class="animate-spin" aria-hidden="true" />
-          Log out
+        <Button
+          class="relative"
+          :disabled="isLoggingOut"
+          :aria-busy="isLoggingOut"
+          @click="onConfirm"
+        >
+          <span :class="{ invisible: isLoggingOut }">Log out</span>
+          <template v-if="isLoggingOut">
+            <LoaderCircle class="absolute animate-spin" aria-hidden="true" />
+            <span class="sr-only">Logging out</span>
+          </template>
         </Button>
       </AlertDialogFooter>
     </AlertDialogContent>

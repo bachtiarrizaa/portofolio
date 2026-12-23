@@ -60,12 +60,16 @@ async function onConfirm() {
       <AlertDialogFooter>
         <AlertDialogCancel :disabled="isDeleting">Cancel</AlertDialogCancel>
         <Button
-          class="bg-destructive hover:bg-destructive/90 text-white"
+          class="bg-destructive hover:bg-destructive/90 relative text-white"
           :disabled="isDeleting"
+          :aria-busy="isDeleting"
           @click="onConfirm"
         >
-          <LoaderCircle v-if="isDeleting" class="animate-spin" aria-hidden="true" />
-          Delete
+          <span :class="{ invisible: isDeleting }">Delete</span>
+          <template v-if="isDeleting">
+            <LoaderCircle class="absolute animate-spin" aria-hidden="true" />
+            <span class="sr-only">Deleting</span>
+          </template>
         </Button>
       </AlertDialogFooter>
     </AlertDialogContent>
