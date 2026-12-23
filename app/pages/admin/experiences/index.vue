@@ -2,7 +2,13 @@
 import { Briefcase, Plus } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { experienceColumns, useExperiences } from '~/features/experiences'
+import type { ExperienceResponse } from '#shared/types/experience'
+import {
+  createExperienceColumns,
+  ExperienceDeleteDialog,
+  ExperienceFormDialog,
+  useExperiences,
+} from '~/features/experiences'
 
 definePageMeta({ layout: 'admin' })
 
@@ -20,6 +26,37 @@ const {
   fetchExperiences,
 } = useExperiences()
 
+const isFormOpen = ref(false)
+const editingExperience = ref<ExperienceResponse | null>(null)
+
+const isDeleteOpen = ref(false)
+const deletingExperience = ref<ExperienceResponse | null>(null)
+
+const columns = createExperienceColumns({
+  onEdit: openEditForm,
+  onDelete: openDeleteDialog,
+})
+
+function openCreateForm() {
+  editingExperience.value = null
+  isFormOpen.value = true
+}
+
+function openEditForm(experience: ExperienceResponse) {
+  editingExperience.value = experience
+  isFormOpen.value = true
+}
+
+function openDeleteDialog(experience: ExperienceResponse) {
+  deletingExperience.value = experience
+  isDeleteOpen.value = true
+}
+
+function onDeleted() {
+  if (experiences.value.length === 1 && page.value > 1) page.value -= 1
+  else fetchExperiences()
+}
+
 onMounted(fetchExperiences)
 </script>
 
@@ -29,7 +66,7 @@ onMounted(fetchExperiences)
       title="Experiences"
       description="Manage the work history shown on your portfolio."
     >
-      <Button> Add experience </Button>
+      <Button @click="openCreateForm"> Add experience </Button>
     </AdminPageHeader>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -43,7 +80,7 @@ onMounted(fetchExperiences)
 
     <DataTable
       v-model:page="page"
-      :columns="experienceColumns"
+      :columns="columns"
       :data="experiences"
       :total="total"
       :page-size="perPage"
@@ -70,5 +107,17 @@ onMounted(fetchExperiences)
         </Empty>
       </template>
     </DataTable>
+
+    <ExperienceFormDialog
+      v-model:open="isFormOpen"
+      :experience="editingExperience"
+      @saved="fetchExperiences"
+    />
+
+    <ExperienceDeleteDialog
+      v-model:open="isDeleteOpen"
+      :experience="deletingExperience"
+      @deleted="onDeleted"
+    />
   </div>
 </template>

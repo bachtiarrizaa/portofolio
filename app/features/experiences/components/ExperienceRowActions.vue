@@ -13,6 +13,11 @@ import {
 defineProps<{
   experience: ExperienceResponse
 }>()
+
+const emit = defineEmits<{
+  edit: []
+  delete: []
+}>()
 </script>
 
 <template>
@@ -24,12 +29,12 @@ defineProps<{
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
-      <DropdownMenuItem>
+      <DropdownMenuItem @select="emit('edit')">
         <Pencil />
         Edit
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem variant="destructive">
+      <DropdownMenuItem variant="destructive" @select="emit('delete')">
         <Trash2 />
         Delete
       </DropdownMenuItem>
