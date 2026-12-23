@@ -6,5 +6,5 @@ export default defineEventHandler(async (event) => {
   await authService.logout(sessionId)
   clearRefreshCookie(event)
 
-  return apiSuccess(event, 'SUCCESS', 'Login successful', null)
+  return apiSuccess(event, 'SUCCESS', 'Logged out', null)
 })
