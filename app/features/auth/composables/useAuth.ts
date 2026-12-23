@@ -19,10 +19,25 @@ export function useAuth() {
     return response.message
   }
 
+  async function logout() {
+    try {
+      const response = await $fetch<ApiSuccess<null>>('/api/auth/logout', {
+        method: 'POST',
+        headers: accessToken.value ? { Authorization: `Bearer ${accessToken.value}` } : {},
+      })
+
+      return response.message
+    } finally {
+      accessToken.value = null
+      user.value = null
+    }
+  }
+
   return {
     accessToken: readonly(accessToken),
     user: readonly(user),
     isLoggedIn: computed(() => user.value !== null),
     login,
+    logout,
   }
 }
