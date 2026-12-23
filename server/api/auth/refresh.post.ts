@@ -14,5 +14,5 @@ export default defineEventHandler(async (event) => {
 
   setRefreshCookie(event, result.refreshToken)
 
-  return apiSuccess(event, 'SUCCESS', 'Token refreshed', result.authResponse)
+  return apiSuccess(event, 'SUCCESS', 'Token refreshed successful', result.authResponse)
 })
