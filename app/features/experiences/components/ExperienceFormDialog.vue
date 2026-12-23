@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import type { FieldErrors } from '#shared/types/api'
 import type { ExperienceResponse } from '#shared/types/experience'
-import { experienceSchema } from '#shared/schemas/experience'
 import { LoaderCircle } from '@lucide/vue'
-import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -19,6 +16,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useExperienceMutations } from '../composables/useExperienceMutations'
+import { experienceFormSchema, toExperienceFormValues } from '../form'
 
 const props = defineProps<{
   experience?: ExperienceResponse | null
@@ -32,73 +30,32 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { createExperience, updateExperience } = useExperienceMutations()
 
-const form = reactive({
-  position: '',
-  company: '',
-  location: '',
-  startedOn: null as string | null,
-  endedOn: null as string | null,
-  isCurrent: false,
-  description: '',
-})
-const fieldErrors = ref<FieldErrors>({})
-const isSubmitting = ref(false)
+const form = reactive(toExperienceFormValues())
 
 const isEdit = computed(() => !!props.experience)
 
-watch(open, (value) => {
-  if (!value) return
-
-  const experience = props.experience
-  form.position = experience?.position ?? ''
-  form.company = experience?.company ?? ''
-  form.location = experience?.location ?? ''
-  form.startedOn = experience?.startedOn ?? null
-  form.endedOn = experience?.endedOn ?? null
-  form.isCurrent = !!experience && !experience.endedOn
-  form.description = experience?.description ?? ''
-  fieldErrors.value = {}
-})
-
-async function onSubmit() {
-  const parsed = experienceSchema.safeParse({
-    position: form.position,
-    company: form.company,
-    location: form.location.trim() || null,
-    startedOn: form.startedOn ?? '',
-    endedOn: form.isCurrent ? null : form.endedOn,
-    description: form.description.trim() || null,
-  })
-
-  const errors: FieldErrors = parsed.success ? {} : z.flattenError(parsed.error).fieldErrors
-
-  if (!form.isCurrent && !form.endedOn) errors.endedOn = ['End date is required']
-
-  if (!parsed.success || errors.endedOn) {
-    fieldErrors.value = errors
-    return
-  }
-
-  fieldErrors.value = {}
-  isSubmitting.value = true
-
-  try {
+const { fieldErrors, isSubmitting, submit, clearErrors } = useFormSubmit(
+  experienceFormSchema,
+  async (data) => {
     const response = props.experience
-      ? await updateExperience(props.experience.id, parsed.data)
-      : await createExperience(parsed.data)
+      ? await updateExperience(props.experience.id, data)
+      : await createExperience(data)
 
     notify.success(response.message)
     open.value = false
     emit('saved')
-  } catch (error) {
-    const apiError = toApiError(error)
+  },
+)
 
-    if (apiError?.errors) fieldErrors.value = apiError.errors
+watch(open, (value) => {
+  if (!value) return
 
-    notify.error(apiError?.message ?? 'Something went wrong. Please try again.')
-  } finally {
-    isSubmitting.value = false
-  }
+  Object.assign(form, toExperienceFormValues(props.experience))
+  clearErrors()
+})
+
+function onSubmit() {
+  submit(form)
 }
 </script>
 
