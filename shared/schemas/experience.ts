@@ -6,7 +6,9 @@ export const experienceSchema = z
     position: z.string().trim().min(1, 'Position name is required').max(150),
     location: z.string().trim().nullable().default(null),
     description: z.string().trim().nullable().default(null),
-    startedOn: z.iso.date('Start date must be YYYY-MM-DD'),
+    startedOn: z.iso.date({
+      error: (issue) => (issue.input ? 'Start date must be YYYY-MM-DD' : 'Start date is required'),
+    }),
     endedOn: z.iso.date('End date must be YYYY-MM-DD').nullable().default(null),
   })
   .refine((data) => !data.endedOn || data.endedOn >= data.startedOn, {
