@@ -1,5 +1,6 @@
-import { desc, eq } from 'drizzle-orm'
+import { count, desc, eq, ilike, or } from 'drizzle-orm'
 import { experiences } from '../db/schema/experiences'
+import type { ListQuery } from '#shared/types/api'
 import type { CreateExperienceDto, UpdateExperienceDto } from '#shared/types/experience'
 
 const experienceColumns = {
@@ -13,11 +14,28 @@ const experienceColumns = {
 }
 
 export class ExperienceRepository {
-  async findAll() {
-    return db
-      .select(experienceColumns)
-      .from(experiences)
-      .orderBy(desc(experiences.startedOn), desc(experiences.createdAt))
+  async findPaginated({ page, perPage, search }: ListQuery) {
+    const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`
+    const where = search
+      ? or(
+          ilike(experiences.company, pattern),
+          ilike(experiences.position, pattern),
+          ilike(experiences.location, pattern),
+        )
+      : undefined
+
+    const [items, [result]] = await Promise.all([
+      db
+        .select(experienceColumns)
+        .from(experiences)
+        .where(where)
+        .orderBy(desc(experiences.startedOn), desc(experiences.createdAt))
+        .limit(perPage)
+        .offset((page - 1) * perPage),
+      db.select({ total: count() }).from(experiences).where(where),
+    ])
+
+    return { items, total: result?.total ?? 0 }
   }
 
   async findById(id: string) {

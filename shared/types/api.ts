@@ -1,7 +1,11 @@
+import type { z } from 'zod'
+import type { listQuerySchema } from '../schemas/pagination'
 import type { errorCodes, successCodes } from '../utils/api-codes'
 
 export type SuccessCode = keyof typeof successCodes
 export type ErrorCode = keyof typeof errorCodes
+
+export type ListQuery = z.infer<typeof listQuerySchema>
 
 export type PaginationMeta = {
   page: number

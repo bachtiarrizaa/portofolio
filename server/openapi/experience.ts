@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { experienceResponseSchema, experienceSchema } from '#shared/schemas/experience'
-import { apiResponses, idParam, jsonBody } from './helpers'
+import { apiResponses, idParam, jsonBody, listQueryParams } from './helpers'
 
 const tags = ['Experiences']
 const security = [{ bearerAuth: [] }]
@@ -11,10 +11,13 @@ export const experiencePaths = {
       tags,
       security,
       summary: 'List experiences',
-      responses: apiResponses('LIST_DATA', z.array(experienceResponseSchema), [
-        'UNAUTHENTICATED',
-        'TOKEN_EXPIRED',
-      ]),
+      parameters: listQueryParams,
+      responses: apiResponses(
+        'LIST_DATA',
+        z.array(experienceResponseSchema),
+        ['UNAUTHENTICATED', 'TOKEN_EXPIRED', 'VALIDATION_FAILED'],
+        { paginated: true },
+      ),
     },
     post: {
       tags,
