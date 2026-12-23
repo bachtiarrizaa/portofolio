@@ -13,6 +13,7 @@
     "db:seed": "tsx --env-file=.env server/db/seed/index.ts"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/vue-table": "^9.3.5",
