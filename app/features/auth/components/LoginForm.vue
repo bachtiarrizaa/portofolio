@@ -13,8 +13,6 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Eye, EyeOff, LoaderCircle } from '@lucide/vue'
-import { z } from 'zod'
-import type { FieldErrors } from '#shared/types/api'
 import { loginSchema } from '#shared/schemas/auth'
 import { useAuth } from '../composables/useAuth'
 
@@ -29,33 +27,14 @@ const emit = defineEmits<{
 const { login } = useAuth()
 
 const form = reactive({ email: '', password: '' })
-const fieldErrors = ref<FieldErrors>({})
-const isSubmitting = ref(false)
 const showPassword = ref(false)
 
-async function onSubmit() {
-  const parsed = loginSchema.safeParse(form)
+const { fieldErrors, isSubmitting, submit } = useFormSubmit(loginSchema, async (data) => {
+  emit('success', await login(data))
+})
 
-  if (!parsed.success) {
-    fieldErrors.value = z.flattenError(parsed.error).fieldErrors
-    return
-  }
-
-  fieldErrors.value = {}
-  isSubmitting.value = true
-
-  try {
-    const message = await login(parsed.data)
-    emit('success', message)
-  } catch (error) {
-    const apiError = toApiError(error)
-
-    if (apiError?.errors) fieldErrors.value = apiError.errors
-
-    notify.error(apiError?.message ?? 'Something went wrong. Please try again.')
-  } finally {
-    isSubmitting.value = false
-  }
+function onSubmit() {
+  submit(form)
 }
 </script>
 

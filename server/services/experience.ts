@@ -1,3 +1,4 @@
+import type { ListQuery, PaginationMeta } from '#shared/types/api'
 import type {
   CreateExperienceDto,
   ExperienceResponse,
@@ -8,8 +9,20 @@ import { experienceRepository, type ExperienceRepository } from '../repositories
 export class ExperienceService {
   constructor(private readonly experienceRepository: ExperienceRepository) {}
 
-  async getExperiences(): Promise<ExperienceResponse[]> {
-    return this.experienceRepository.findAll()
+  async getExperiences(
+    query: ListQuery,
+  ): Promise<{ items: ExperienceResponse[]; meta: PaginationMeta }> {
+    const { items, total } = await this.experienceRepository.findPaginated(query)
+
+    return {
+      items,
+      meta: {
+        page: query.page,
+        perPage: query.perPage,
+        total,
+        totalPages: Math.ceil(total / query.perPage),
+      },
+    }
   }
 
   async getExperienceById(id: string): Promise<ExperienceResponse> {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { ErrorCode, SuccessCode } from '#shared/types/api'
+import { paginationMetaSchema } from '#shared/schemas/pagination'
 import { errorCodes, successCodes } from '#shared/utils/api-codes'
 
 function jsonContent(schema: z.ZodType, io: 'input' | 'output' = 'output') {
@@ -19,7 +20,22 @@ export const idParam = {
   schema: { type: 'string', format: 'uuid' },
 }
 
-export function apiResponses(successCode: SuccessCode, data: z.ZodType, errors: ErrorCode[] = []) {
+export const listQueryParams = [
+  { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
+  {
+    name: 'perPage',
+    in: 'query',
+    schema: { type: 'integer', minimum: 1, maximum: 100, default: 10 },
+  },
+  { name: 'search', in: 'query', schema: { type: 'string', maxLength: 100 } },
+]
+
+export function apiResponses(
+  successCode: SuccessCode,
+  data: z.ZodType,
+  errors: ErrorCode[] = [],
+  options: { paginated?: boolean } = {},
+) {
   const successStatus = successCodes[successCode]
 
   const responses: Record<number, object> = {
@@ -32,6 +48,7 @@ export function apiResponses(successCode: SuccessCode, data: z.ZodType, errors: 
           statusCode: z.literal(successStatus),
           message: z.string(),
           data,
+          ...(options.paginated && { meta: paginationMetaSchema }),
         }),
       ),
     },
