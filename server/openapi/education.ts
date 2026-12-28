@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { educationResponseSchema, educationSchema } from '#shared/schemas/education'
-import { apiResponses, idParam, jsonBody } from './helpers'
+import { apiResponses, idParam, jsonBody, listQueryParams } from './helpers'
 
 const tags = ['Educations']
 const security = [{ bearerAuth: [] }]
@@ -11,10 +11,13 @@ export const educationPaths = {
       tags,
       security,
       summary: 'List educations',
-      responses: apiResponses('LIST_DATA', z.array(educationResponseSchema), [
-        'UNAUTHENTICATED',
-        'TOKEN_EXPIRED',
-      ]),
+      parameters: listQueryParams,
+      responses: apiResponses(
+        'LIST_DATA',
+        z.array(educationResponseSchema),
+        ['UNAUTHENTICATED', 'TOKEN_EXPIRED', 'VALIDATION_FAILED'],
+        { paginated: true },
+      ),
     },
     post: {
       tags,

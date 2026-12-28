@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<SidebarProps>(), {
           <SidebarMenuButton
             size="lg"
             as-child
-            class="bg-sidebar rounded-xl shadow-[0_0_3px_rgb(0_0_0/0.18)]"
+            class="bg-white rounded-xl shadow-[0_0_3px_rgb(0_0_0/0.18)]"
           >
             <NuxtLink to="/admin">
               <div

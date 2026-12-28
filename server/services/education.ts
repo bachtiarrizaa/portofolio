@@ -1,3 +1,4 @@
+import type { ListQuery, PaginationMeta } from '#shared/types/api'
 import type {
   CreateEducationDto,
   EducationResponse,
@@ -8,8 +9,20 @@ import { type EducationRepository, educationRepository } from '../repositories/e
 export class EducationService {
   constructor(private readonly educationRepository: EducationRepository) {}
 
-  async getEducations(): Promise<EducationResponse[]> {
-    return this.educationRepository.findAll()
+  async getEducations(
+    query: ListQuery,
+  ): Promise<{ items: EducationResponse[]; meta: PaginationMeta }> {
+    const { items, total } = await this.educationRepository.findAll(query)
+
+    return {
+      items,
+      meta: {
+        page: query.page,
+        perPage: query.perPage,
+        total,
+        totalPages: Math.ceil(total / query.perPage),
+      },
+    }
   }
 
   async getEducationById(id: string): Promise<EducationResponse> {
