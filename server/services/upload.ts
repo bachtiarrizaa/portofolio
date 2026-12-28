@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import { utimes } from 'node:fs/promises'
+import { join } from 'node:path'
 import { certificatePathSchema, uploadMimeTypes } from '#shared/schemas/upload'
 import type { UploadExtension, UploadResponse } from '#shared/types/upload'
 import { detectFileExtension } from '../utils/file-type'
+import { getUploadDir } from '../utils/upload-dir'
 
 type StoredFile = {
   content: Buffer
@@ -42,6 +45,33 @@ export class UploadService {
 
   async certificateExists(path: string): Promise<boolean> {
     return this.storage().hasItem(this.toKey(path))
+  }
+
+  async findCertificatesOlderThan(date: Date): Promise<string[]> {
+    const keys = await this.storage().getKeys('certificates')
+    const paths: string[] = []
+
+    for (const key of keys) {
+      const path = `/uploads/${key.replace(':', '/')}`
+      if (!certificatePathSchema.safeParse(path).success) continue
+
+      const { mtime } = await this.storage().getMeta(key)
+      if (mtime && mtime < date) paths.push(path)
+    }
+
+    return paths
+  }
+
+  async touchCertificate(path: string): Promise<void> {
+    if (!certificatePathSchema.safeParse(path).success) return
+
+    const now = new Date()
+
+    try {
+      await utimes(join(getUploadDir(), path.replace('/uploads/', '')), now, now)
+    } catch (error) {
+      console.error(`Failed to touch ${path}`, error)
+    }
   }
 
   async deleteCertificate(path: string): Promise<void> {
