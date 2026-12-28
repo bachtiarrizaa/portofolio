@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { FolderKanban } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { createProjectColumns, useProjects } from '~/features/projects'
+
+definePageMeta({ layout: 'admin' })
+
+useHead({ title: 'Projects · Admin' })
+
+const {
+  projects,
+  total,
+  page,
+  perPage,
+  search,
+  debouncedSearch,
+  isLoading,
+  hasError,
+  fetchProjects,
+  toggleFeatured,
+  togglePublished,
+} = useProjects()
+
+const columns = createProjectColumns({
+  onToggleFeatured: toggleFeatured,
+  onTogglePublished: togglePublished,
+})
+
+onMounted(fetchProjects)
+</script>
+
+<template>
+  <div class="space-y-4">
+    <AdminPageHeader title="Projects" description="Manage the projects shown on your portfolio.">
+      <Button disabled> Add project </Button>
+    </AdminPageHeader>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <DataTablePageSize v-model="perPage" />
+      <DataTableSearch v-model="search" placeholder="Search projects" class="w-full sm:max-w-xs" />
+    </div>
+
+    <DataTable
+      v-model:page="page"
+      :columns="columns"
+      :data="projects"
+      :total="total"
+      :page-size="perPage"
+      :search="debouncedSearch"
+      :loading="isLoading"
+      :error="hasError"
+    >
+      <template #empty>
+        <Empty class="border-0 p-6">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FolderKanban />
+            </EmptyMedia>
+            <EmptyTitle>{{ hasError ? 'Could not load projects' : 'No projects yet' }}</EmptyTitle>
+            <EmptyDescription>
+              {{
+                hasError
+                  ? 'Something went wrong while loading your projects.'
+                  : 'Add your first project to show it on your portfolio.'
+              }}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      </template>
+    </DataTable>
+  </div>
+</template>
