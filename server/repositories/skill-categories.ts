@@ -1,5 +1,6 @@
-import { and, asc, count, eq, ilike, ne, sql } from 'drizzle-orm'
+import { and, asc, count, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm'
 import { skillCategories } from '../db/schema/skill-categories'
+import { skills } from '../db/schema/skills'
 import type { ListQuery } from '#shared/types/api'
 import type {
   CreateSkillCategoryDto,
@@ -18,7 +19,15 @@ const skillCategoryColumns = {
 export class SkillCategoryRepository {
   async findAll({ page, perPage, search }: ListQuery) {
     const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`
-    const where = search ? ilike(skillCategories.name, pattern) : undefined
+    const where = search
+      ? or(
+          ilike(skillCategories.name, pattern),
+          inArray(
+            skillCategories.id,
+            db.select({ id: skills.categoryId }).from(skills).where(ilike(skills.name, pattern)),
+          ),
+        )
+      : undefined
 
     const [items, [result]] = await Promise.all([
       db

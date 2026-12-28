@@ -69,6 +69,7 @@ export const skillCategoryPaths = {
         'UNAUTHENTICATED',
         'TOKEN_EXPIRED',
         'NOT_FOUND',
+        'SKILL_CATEGORY_IN_USE',
       ]),
     },
   },

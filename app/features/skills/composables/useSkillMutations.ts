@@ -1,9 +1,8 @@
 import type { ApiSuccess } from '#shared/types/api'
 import type { CreateSkillDto, SkillResponse, UpdateSkillDto } from '#shared/types/skill'
-import { useMockSkillApi } from '../mock-api'
 
 export function useSkillMutations() {
-  const api = useMockSkillApi()
+  const api = useApi()
 
   async function createSkill(body: CreateSkillDto) {
     return api<ApiSuccess<SkillResponse>>('/api/admin/skills', { method: 'POST', body })

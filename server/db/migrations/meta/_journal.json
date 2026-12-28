@@ -71,6 +71,13 @@
       "when": 1798450064183,
       "tag": "0009_create_skill_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798452233187,
+      "tag": "0010_create_skills",
+      "breakpoints": true
     }
   ]
 }

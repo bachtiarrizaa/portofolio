@@ -2,6 +2,7 @@ import {
   skillCategoryRepository,
   type SkillCategoryRepository,
 } from '../repositories/skill-categories'
+import { skillRepository, type SkillRepository } from '../repositories/skills'
 import type { ListQuery, PaginationMeta } from '#shared/types/api'
 import type {
   CreateSkillCategoryDto,
@@ -11,7 +12,10 @@ import type {
 } from '#shared/types/skill-category'
 
 export class SkillCategoryService {
-  constructor(private readonly skillCategoryRepository: SkillCategoryRepository) {}
+  constructor(
+    private readonly skillCategoryRepository: SkillCategoryRepository,
+    private readonly skillRepository: SkillRepository,
+  ) {}
 
   async getSkillCategories(
     query: ListQuery,
@@ -19,7 +23,7 @@ export class SkillCategoryService {
     const { items, total } = await this.skillCategoryRepository.findAll(query)
 
     return {
-      items: items.map((item) => ({ ...item, skills: [] })),
+      items: await this.withSkills(items),
       meta: {
         page: query.page,
         perPage: query.perPage,
@@ -49,7 +53,9 @@ export class SkillCategoryService {
 
     if (!category) throw apiError('NOT_FOUND', 'Skill category not found')
 
-    return { ...category, skills: [] }
+    const [updated] = await this.withSkills([category])
+
+    return updated!
   }
 
   async moveSkillCategory(id: string, moveSkillCategoryDto: MoveSkillCategoryDto): Promise<void> {
@@ -59,9 +65,27 @@ export class SkillCategoryService {
   }
 
   async deleteSkillCategory(id: string): Promise<void> {
-    const deleted = await this.skillCategoryRepository.delete(id)
+    try {
+      const deleted = await this.skillCategoryRepository.delete(id)
 
-    if (!deleted) throw apiError('NOT_FOUND', 'Skill category not found')
+      if (!deleted) throw apiError('NOT_FOUND', 'Skill category not found')
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        throw apiError('SKILL_CATEGORY_IN_USE', 'Move or delete the skills in this category first')
+      }
+
+      throw error
+    }
+  }
+
+  private async withSkills<T extends { id: string }>(categories: T[]) {
+    const skills = await this.skillRepository.findByCategoryIds(categories.map(({ id }) => id))
+    const skillsByCategory = Map.groupBy(skills, (skill) => skill.categoryId)
+
+    return categories.map((category) => ({
+      ...category,
+      skills: (skillsByCategory.get(category.id) ?? []).map(({ id, name }) => ({ id, name })),
+    }))
   }
 
   private async ensureNameAvailable(name: string, ignoredId?: string) {
@@ -71,4 +95,7 @@ export class SkillCategoryService {
   }
 }
 
-export const skillCategoryService = new SkillCategoryService(skillCategoryRepository)
+export const skillCategoryService = new SkillCategoryService(
+  skillCategoryRepository,
+  skillRepository,
+)
