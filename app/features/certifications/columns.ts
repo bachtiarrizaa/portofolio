@@ -2,10 +2,17 @@ import type { CertificationResponse } from '#shared/types/certification'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { h } from 'vue'
 import type { DataTableFeatures } from '~/lib/data-table'
+import CertificationRowActions from './components/CertificationRowActions.vue'
 
 const columnHelper = createColumnHelper<DataTableFeatures, CertificationResponse>()
 
-export function createCertificationColumns() {
+export function createCertificationColumns({
+  onEdit,
+  onDelete,
+}: {
+  onEdit: (certification: CertificationResponse) => void
+  onDelete: (certification: CertificationResponse) => void
+}) {
   return columnHelper.columns([
     columnHelper.accessor('name', {
       header: 'Name',
@@ -26,23 +33,41 @@ export function createCertificationColumns() {
           : h('span', { class: 'text-muted-foreground' }, 'No expiry'),
     }),
     columnHelper.accessor('credentialUrl', {
-      header: 'Credential',
+      header: () => h('div', { class: 'text-center' }, 'Credential'),
       cell: ({ row }) => {
         const { name, credentialUrl } = row.original
-        if (!credentialUrl) return h('span', { class: 'text-muted-foreground' }, '—')
+        if (!credentialUrl) return h('div', { class: 'text-muted-foreground text-center' }, '—')
 
         return h(
-          'a',
-          {
-            href: credentialUrl,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            'aria-label': `View credential for ${name}`,
-            class: 'font-semibold text-sky-600',
-          },
-          'View',
+          'div',
+          { class: 'text-center' },
+          h(
+            'a',
+            {
+              href: credentialUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              'aria-label': `View credential for ${name}`,
+              class: 'font-semibold text-sky-500',
+            },
+            'View',
+          ),
         )
       },
+    }),
+    columnHelper.display({
+      id: 'actions',
+      enableHiding: false,
+      header: () => h('div', { class: 'text-center' }, 'Action'),
+      cell: ({ row }) =>
+        h(
+          'div',
+          { class: 'flex justify-center' },
+          h(CertificationRowActions, {
+            onEdit: () => onEdit(row.original),
+            onDelete: () => onDelete(row.original),
+          }),
+        ),
     }),
   ])
 }

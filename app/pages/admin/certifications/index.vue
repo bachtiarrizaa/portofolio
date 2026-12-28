@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { Award } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { createCertificationColumns, useCertifications } from '~/features/certifications'
+import type { CertificationResponse } from '#shared/types/certification'
+import {
+  CertificationDeleteDialog,
+  CertificationFormDialog,
+  createCertificationColumns,
+  useCertifications,
+} from '~/features/certifications'
 
 definePageMeta({ layout: 'admin' })
 
@@ -19,7 +26,36 @@ const {
   fetchCertifications,
 } = useCertifications()
 
-const columns = createCertificationColumns()
+const isFormOpen = ref(false)
+const editingCertification = ref<CertificationResponse | null>(null)
+
+const isDeleteOpen = ref(false)
+const deletingCertification = ref<CertificationResponse | null>(null)
+
+const columns = createCertificationColumns({
+  onEdit: openEditForm,
+  onDelete: openDeleteDialog,
+})
+
+function openCreateForm() {
+  editingCertification.value = null
+  isFormOpen.value = true
+}
+
+function openEditForm(certification: CertificationResponse) {
+  editingCertification.value = certification
+  isFormOpen.value = true
+}
+
+function openDeleteDialog(certification: CertificationResponse) {
+  deletingCertification.value = certification
+  isDeleteOpen.value = true
+}
+
+function onDeleted() {
+  if (certifications.value.length === 1 && page.value > 1) page.value -= 1
+  else fetchCertifications()
+}
 
 onMounted(fetchCertifications)
 </script>
@@ -29,7 +65,9 @@ onMounted(fetchCertifications)
     <AdminPageHeader
       title="Certifications"
       description="Manage the certifications shown on your portfolio."
-    />
+    >
+      <Button @click="openCreateForm"> Add certification </Button>
+    </AdminPageHeader>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <DataTablePageSize v-model="perPage" />
@@ -62,12 +100,24 @@ onMounted(fetchCertifications)
               {{
                 hasError
                   ? 'Something went wrong while loading your certifications.'
-                  : 'Your certifications will appear here.'
+                  : 'Add your first certification to show it on your portfolio.'
               }}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       </template>
     </DataTable>
+
+    <CertificationFormDialog
+      v-model:open="isFormOpen"
+      :certification="editingCertification"
+      @saved="fetchCertifications"
+    />
+
+    <CertificationDeleteDialog
+      v-model:open="isDeleteOpen"
+      :certification="deletingCertification"
+      @deleted="onDeleted"
+    />
   </div>
 </template>
