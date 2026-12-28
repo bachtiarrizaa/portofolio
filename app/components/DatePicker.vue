@@ -13,6 +13,7 @@ const props = withDefaults(
   defineProps<{
     placeholder?: string
     disabled?: boolean
+    clearable?: boolean
     minYear?: number
     maxYear?: number
     class?: HTMLAttributes['class']
@@ -20,6 +21,7 @@ const props = withDefaults(
   {
     placeholder: 'Pick a date',
     disabled: false,
+    clearable: false,
     minYear: 1990,
     maxYear: () => new Date().getFullYear(),
   },
@@ -35,6 +37,12 @@ const date = computed({
 })
 
 const isOpen = ref(false)
+
+function clear() {
+  model.value = null
+  isOpen.value = false
+}
+
 const shownMonth = shallowRef<DateValue>(date.value ?? today(getLocalTimeZone()))
 
 watch(isOpen, (open) => {
@@ -98,6 +106,11 @@ const yearOptions = computed(() =>
           </div>
         </template>
       </Calendar>
+      <div v-if="clearable && model" class="border-t p-2">
+        <Button type="button" variant="ghost" size="sm" class="w-full" @click="clear">
+          Clear date
+        </Button>
+      </div>
     </PopoverContent>
   </Popover>
 </template>
