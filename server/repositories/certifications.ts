@@ -45,6 +45,16 @@ export class CertificationRepository {
     return certification ?? null
   }
 
+  async isCredentialFileUsed(credentialFile: string) {
+    const [certification] = await db
+      .select({ id: certifications.id })
+      .from(certifications)
+      .where(eq(certifications.credentialFile, credentialFile))
+      .limit(1)
+
+    return !!certification
+  }
+
   async create(createCertificationDto: CreateCertificationDto) {
     const [certification] = await db
       .insert(certifications)
@@ -68,7 +78,7 @@ export class CertificationRepository {
     const [certification] = await db
       .delete(certifications)
       .where(eq(certifications.id, id))
-      .returning({ id: certifications.id })
+      .returning({ id: certifications.id, credentialFile: certifications.credentialFile })
 
     return certification ?? null
   }

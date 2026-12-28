@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { certificatePathSchema } from './upload'
 
 export const certificationSchema = z
   .object({
@@ -13,7 +14,7 @@ export const certificationSchema = z
       .url({ protocol: /^https?$/, error: 'Credential URL must be a valid URL' })
       .nullable()
       .default(null),
-    credentialFile: z.string().trim().nullable().default(null),
+    credentialFile: certificatePathSchema.nullable().default(null),
   })
   .refine((data) => !data.expiresOn || data.expiresOn >= data.issuedOn, {
     path: ['expiresOn'],
