@@ -1,6 +1,11 @@
-import { asc, count, ilike, or } from 'drizzle-orm'
-import type { ListQuery } from '~~/shared/types/api'
+import { and, asc, count, eq, ilike, ne, sql } from 'drizzle-orm'
 import { skillCategories } from '../db/schema/skill-categories'
+import type { ListQuery } from '#shared/types/api'
+import type {
+  CreateSkillCategoryDto,
+  MoveSkillCategoryDto,
+  UpdateSkillCategoryDto,
+} from '#shared/types/skill-category'
 
 const skillCategoryColumns = {
   id: skillCategories.id,
@@ -31,6 +36,86 @@ export class SkillCategoryRepository {
     ])
 
     return { items, total: result?.total ?? 0 }
+  }
+
+  async isNameTaken(name: string, ignoredId?: string) {
+    const [category] = await db
+      .select({ id: skillCategories.id })
+      .from(skillCategories)
+      .where(
+        and(
+          sql`lower(${skillCategories.name}) = lower(${name})`,
+          ignoredId ? ne(skillCategories.id, ignoredId) : undefined,
+        ),
+      )
+      .limit(1)
+
+    return !!category
+  }
+
+  async create(createSkillCategoryDto: CreateSkillCategoryDto) {
+    const [category] = await db
+      .insert(skillCategories)
+      .values({
+        ...createSkillCategoryDto,
+        sortOrder: sql`(select coalesce(max(${skillCategories.sortOrder}), -1) + 1 from ${skillCategories})`,
+      })
+      .returning(skillCategoryColumns)
+
+    return category!
+  }
+
+  async update(id: string, updateSkillCategoryDto: UpdateSkillCategoryDto) {
+    const [category] = await db
+      .update(skillCategories)
+      .set(updateSkillCategoryDto)
+      .where(eq(skillCategories.id, id))
+      .returning(skillCategoryColumns)
+
+    return category ?? null
+  }
+
+  async move(id: string, { direction }: MoveSkillCategoryDto) {
+    return db.transaction(async (tx) => {
+      await tx.execute(sql`lock table ${skillCategories} in share row exclusive mode`)
+
+      const categories = await tx
+        .select({ id: skillCategories.id, sortOrder: skillCategories.sortOrder })
+        .from(skillCategories)
+        .orderBy(
+          asc(skillCategories.sortOrder),
+          asc(skillCategories.createdAt),
+          asc(skillCategories.id),
+        )
+
+      const from = categories.findIndex((category) => category.id === id)
+      if (from === -1) return false
+
+      const to = direction === 'up' ? from - 1 : from + 1
+      if (to < 0 || to >= categories.length) return true
+
+      categories.splice(to, 0, ...categories.splice(from, 1))
+
+      for (const [sortOrder, category] of categories.entries()) {
+        if (category.sortOrder === sortOrder) continue
+
+        await tx
+          .update(skillCategories)
+          .set({ sortOrder })
+          .where(eq(skillCategories.id, category.id))
+      }
+
+      return true
+    })
+  }
+
+  async delete(id: string) {
+    const [category] = await db
+      .delete(skillCategories)
+      .where(eq(skillCategories.id, id))
+      .returning({ id: skillCategories.id })
+
+    return category ?? null
   }
 }
 

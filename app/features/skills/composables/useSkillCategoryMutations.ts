@@ -5,10 +5,9 @@ import type {
   SkillCategoryResponse,
   UpdateSkillCategoryDto,
 } from '#shared/types/skill-category'
-import { useMockSkillApi } from '../mock-api'
 
 export function useSkillCategoryMutations() {
-  const api = useMockSkillApi()
+  const api = useApi()
 
   async function createCategory(body: CreateSkillCategoryDto) {
     return api<ApiSuccess<SkillCategoryResponse>>('/api/admin/skill-categories', {

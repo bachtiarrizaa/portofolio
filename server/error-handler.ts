@@ -43,7 +43,7 @@ export default defineNitroErrorHandler((error, event) => {
     code,
     statusCode,
     message,
-    ...(custom?.errors && code === 'VALIDATION_FAILED' && { errors: custom.errors }),
+    ...(custom?.errors && { errors: custom.errors }),
   }
 
   setResponseStatus(event, statusCode)

@@ -3,6 +3,8 @@ import type { ErrorCode, SuccessCode } from '#shared/types/api'
 import { paginationMetaSchema } from '#shared/schemas/pagination'
 import { errorCodes, successCodes } from '#shared/utils/api-codes'
 
+const fieldErrors = z.record(z.string(), z.array(z.string()))
+
 function jsonContent(schema: z.ZodType, io: 'input' | 'output' = 'output') {
   const { $schema, ...jsonSchema } = z.toJSONSchema(schema, { io })
 
@@ -68,8 +70,10 @@ export function apiResponses(
       description: codes.join(', '),
       content: jsonContent(
         codes.includes('VALIDATION_FAILED')
-          ? body.extend({ errors: z.record(z.string(), z.array(z.string())) })
-          : body,
+          ? body.extend({ errors: fieldErrors })
+          : codes.includes('CONFLICT')
+            ? body.extend({ errors: fieldErrors.optional() })
+            : body,
       ),
     }
   }
