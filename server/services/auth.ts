@@ -12,6 +12,7 @@ const dummyPasswordHash = argon2.hash(randomUUID())
 type LoginResult = {
   authResponse: AuthResponse
   refreshToken: string
+  deviceToken: string
 }
 
 type RefreshResult = {
@@ -32,8 +33,10 @@ export class AuthService {
     private readonly loginThrottleService: LoginThrottleService,
   ) {}
 
-  async login(loginDto: LoginDto, ip: string): Promise<LoginResult | null> {
-    await this.loginThrottleService.consume(ip, loginDto.email)
+  async login(loginDto: LoginDto, ip: string, deviceToken?: string): Promise<LoginResult | null> {
+    const deviceId = this.findDeviceId(loginDto.email, deviceToken)
+
+    await this.loginThrottleService.consume(ip, loginDto.email, deviceId)
 
     const user = await this.userRepository.findByEmail(loginDto.email)
 
@@ -42,7 +45,7 @@ export class AuthService {
 
     if (!user || !isPasswordValid) return null
 
-    await this.loginThrottleService.reset(ip, loginDto.email)
+    await this.loginThrottleService.reset(ip, loginDto.email, deviceId)
 
     const session = await this.sessionRepository.create(user.id, this.sessionExpiry())
     const { accessToken, refreshToken } = this.signTokens(session)
@@ -53,6 +56,7 @@ export class AuthService {
         accessToken,
       },
       refreshToken,
+      deviceToken: this.jwtService.signDeviceToken(user.email),
     }
   }
 
@@ -90,6 +94,12 @@ export class AuthService {
 
   async logout(sessionId: string): Promise<void> {
     await this.sessionRepository.revoke(sessionId)
+  }
+
+  private findDeviceId(email: string, deviceToken?: string) {
+    const device = deviceToken ? this.jwtService.verifyDeviceToken(deviceToken) : null
+
+    return device?.email === email ? device.deviceId : null
   }
 
   private sessionExpiry() {

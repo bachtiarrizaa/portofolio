@@ -7,7 +7,8 @@ export const authPaths = {
     post: {
       tags: ['Auth'],
       summary: 'Login',
-      description: 'Returns the access token and sets the `refresh_token` cookie.',
+      description:
+        'Returns the access token and sets the `refresh_token` and `device_token` cookies. Browsers with a valid `device_token` have their own attempt limit instead of the shared limit per email.',
       requestBody: jsonBody(loginSchema),
       responses: apiResponses('SUCCESS', authResponseSchema, [
         'MALFORMED_REQUEST',
