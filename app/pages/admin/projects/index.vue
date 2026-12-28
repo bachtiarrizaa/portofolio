@@ -3,7 +3,12 @@ import { FolderKanban } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import type { ProjectListItem } from '#shared/types/project'
-import { createProjectColumns, ProjectFormDialog, useProjects } from '~/features/projects'
+import {
+  createProjectColumns,
+  ProjectDetailDialog,
+  ProjectFormDialog,
+  useProjects,
+} from '~/features/projects'
 
 definePageMeta({ layout: 'admin' })
 
@@ -27,11 +32,20 @@ const {
 const isFormOpen = ref(false)
 const editingProject = ref<ProjectListItem | null>(null)
 
+const isDetailOpen = ref(false)
+const viewingProject = ref<ProjectListItem | null>(null)
+
 const columns = createProjectColumns({
   onToggleFeatured: toggleFeatured,
   onTogglePublished: togglePublished,
+  onView: openDetail,
   onEdit: openEditForm,
 })
+
+function openDetail(project: ProjectListItem) {
+  viewingProject.value = project
+  isDetailOpen.value = true
+}
 
 function openCreateForm() {
   editingProject.value = null
@@ -85,6 +99,12 @@ onMounted(fetchProjects)
         </Empty>
       </template>
     </DataTable>
+
+    <ProjectDetailDialog
+      v-model:open="isDetailOpen"
+      :project="viewingProject"
+      @edit="openEditForm"
+    />
 
     <ProjectFormDialog
       v-model:open="isFormOpen"

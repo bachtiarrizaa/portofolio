@@ -17,16 +17,19 @@ const emptyCell = () => h('span', { class: 'text-muted-foreground' }, '—')
 export function createProjectColumns({
   onToggleFeatured,
   onTogglePublished,
+  onView,
   onEdit,
 }: {
   onToggleFeatured: (project: ProjectListItem) => void
   onTogglePublished: (project: ProjectListItem) => void
+  onView: (project: ProjectListItem) => void
   onEdit: (project: ProjectListItem) => void
 }) {
   return columnHelper.columns([
     columnHelper.accessor('title', {
       header: 'Project',
-      cell: ({ row }) => h(ProjectTitleCell, { project: row.original }),
+      cell: ({ row }) =>
+        h(ProjectTitleCell, { project: row.original, onView: () => onView(row.original) }),
     }),
     columnHelper.accessor('skills', {
       header: 'Skills',
@@ -51,9 +54,9 @@ export function createProjectColumns({
       header: 'Period',
       cell: ({ row }) => {
         const { startedOn, finishedOn } = row.original
-        if (!startedOn) return finishedOn ? formatMonth(finishedOn) : emptyCell()
+        if (!startedOn) return finishedOn ? formatDate(finishedOn) : emptyCell()
 
-        return `${formatMonth(startedOn)} – ${finishedOn ? formatMonth(finishedOn) : 'Present'}`
+        return `${formatDate(startedOn)} – ${finishedOn ? formatDate(finishedOn) : 'Present'}`
       },
     }),
     columnHelper.display({
@@ -117,6 +120,7 @@ export function createProjectColumns({
           { class: 'flex justify-center' },
           h(ProjectRowActions, {
             title: row.original.title,
+            onView: () => onView(row.original),
             onEdit: () => onEdit(row.original),
           }),
         ),

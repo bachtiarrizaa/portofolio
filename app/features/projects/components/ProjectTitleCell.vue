@@ -5,6 +5,10 @@ import { ImageIcon } from '@lucide/vue'
 defineProps<{
   project: ProjectListItem
 }>()
+
+const emit = defineEmits<{
+  view: []
+}>()
 </script>
 
 <template>
@@ -22,7 +26,14 @@ defineProps<{
       <ImageIcon class="size-4" aria-hidden="true" />
     </div>
     <div class="max-w-56 min-w-0">
-      <p class="truncate font-medium" :title="project.title">{{ project.title }}</p>
+      <button
+        type="button"
+        class="hover:text-primary focus-visible:text-primary block max-w-full cursor-pointer truncate font-medium outline-none hover:underline focus-visible:underline"
+        :title="project.title"
+        @click="emit('view')"
+      >
+        {{ project.title }}
+      </button>
       <p v-if="project.role" class="text-muted-foreground truncate text-xs" :title="project.role">
         {{ project.role }}
       </p>

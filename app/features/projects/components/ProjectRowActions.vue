@@ -14,6 +14,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
+  view: []
   edit: []
 }>()
 </script>
@@ -26,7 +27,7 @@ const emit = defineEmits<{
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
-      <DropdownMenuItem disabled>
+      <DropdownMenuItem @select="emit('view')">
         <Eye />
         View detail
       </DropdownMenuItem>
