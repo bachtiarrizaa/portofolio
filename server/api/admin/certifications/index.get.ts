@@ -1,7 +1,9 @@
+import { listQuerySchema } from '#shared/schemas/pagination'
 import { certificationService } from '../../../services/certification'
 
 export default defineEventHandler(async (event) => {
-  const certifications = await certificationService.getCertifications()
+  const query = validateQuery(event, listQuerySchema)
+  const { items, meta } = await certificationService.getCertifications(query)
 
-  return apiSuccess(event, 'LIST_DATA', 'Certifications retrieved', certifications)
+  return apiSuccess(event, 'LIST_DATA', 'Certifications retrieved', items, meta)
 })

@@ -54,13 +54,17 @@ watch(open, (value) => {
   clearErrors()
 })
 
+function onOpenChange(value: boolean) {
+  if (!isSubmitting.value) open.value = value
+}
+
 function onSubmit() {
   submit(form)
 }
 </script>
 
 <template>
-  <Dialog v-model:open="open">
+  <Dialog :open="open" @update:open="onOpenChange">
     <DialogContent class="sm:max-w-lg">
       <form class="grid gap-6" novalidate @submit.prevent="onSubmit">
         <DialogHeader>

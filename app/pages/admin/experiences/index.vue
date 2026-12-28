@@ -52,11 +52,6 @@ function openDeleteDialog(experience: ExperienceResponse) {
   isDeleteOpen.value = true
 }
 
-function onDeleted() {
-  if (experiences.value.length === 1 && page.value > 1) page.value -= 1
-  else fetchExperiences()
-}
-
 onMounted(fetchExperiences)
 </script>
 
@@ -86,6 +81,7 @@ onMounted(fetchExperiences)
       :page-size="perPage"
       :search="debouncedSearch"
       :loading="isLoading"
+      :error="hasError"
     >
       <template #empty>
         <Empty class="border-0 p-6">
@@ -117,7 +113,7 @@ onMounted(fetchExperiences)
     <ExperienceDeleteDialog
       v-model:open="isDeleteOpen"
       :experience="deletingExperience"
-      @deleted="onDeleted"
+      @deleted="fetchExperiences"
     />
   </div>
 </template>

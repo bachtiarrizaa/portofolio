@@ -1,3 +1,4 @@
+import type { ListQuery, PaginationMeta } from '#shared/types/api'
 import type {
   CertificationResponse,
   CreateCertificationDto,
@@ -11,8 +12,20 @@ import {
 export class CertificationService {
   constructor(private readonly certificationRepository: CertificationRepository) {}
 
-  async getCertifications(): Promise<CertificationResponse[]> {
-    return this.certificationRepository.findAll()
+  async getCertifications(
+    query: ListQuery,
+  ): Promise<{ items: CertificationResponse[]; meta: PaginationMeta }> {
+    const { items, total } = await this.certificationRepository.findAll(query)
+
+    return {
+      items,
+      meta: {
+        page: query.page,
+        perPage: query.perPage,
+        total,
+        totalPages: Math.ceil(total / query.perPage),
+      },
+    }
   }
 
   async getCertificationById(id: string): Promise<CertificationResponse> {

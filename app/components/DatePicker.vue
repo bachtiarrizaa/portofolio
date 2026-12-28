@@ -77,6 +77,7 @@ const yearOptions = computed(() =>
         v-model="date"
         v-model:placeholder="shownMonth"
         initial-focus
+        prevent-deselect
         @update:model-value="close"
       >
         <template #calendar-heading="{ date: shown }">

@@ -21,10 +21,12 @@ const props = withDefaults(
     total: number
     pageSize: number
     loading?: boolean
+    error?: boolean
     search?: string
   }>(),
   {
     loading: false,
+    error: false,
     search: '',
   },
 )
@@ -103,7 +105,7 @@ const lastRow = computed(() => firstRow.value + props.data.length)
           <template v-else>
             <TableRow class="hover:bg-transparent">
               <TableCell :colspan="columnCount" class="h-24 text-center">
-                <slot v-if="!search" name="empty">No results.</slot>
+                <slot v-if="error || !search" name="empty">No results.</slot>
                 <span v-else class="text-muted-foreground">No results for "{{ search }}".</span>
               </TableCell>
             </TableRow>

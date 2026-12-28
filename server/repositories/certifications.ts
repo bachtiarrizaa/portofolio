@@ -1,5 +1,6 @@
-import { desc, eq } from 'drizzle-orm'
+import { count, desc, eq, ilike, or } from 'drizzle-orm'
 import { certifications } from '../db/schema/certifications'
+import type { ListQuery } from '#shared/types/api'
 import type { CreateCertificationDto, UpdateCertificationDto } from '#shared/types/certification'
 
 const certificationColumns = {
@@ -15,11 +16,24 @@ const certificationColumns = {
 }
 
 export class CertificationRepository {
-  async findAll() {
-    return db
-      .select(certificationColumns)
-      .from(certifications)
-      .orderBy(desc(certifications.issuedOn), desc(certifications.createdAt))
+  async findAll({ page, perPage, search }: ListQuery) {
+    const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`
+    const where = search
+      ? or(ilike(certifications.name, pattern), ilike(certifications.issuer, pattern))
+      : undefined
+
+    const [items, [result]] = await Promise.all([
+      db
+        .select(certificationColumns)
+        .from(certifications)
+        .where(where)
+        .orderBy(desc(certifications.issuedOn), desc(certifications.createdAt))
+        .limit(perPage)
+        .offset((page - 1) * perPage),
+      db.select({ total: count() }).from(certifications).where(where),
+    ])
+
+    return { items, total: result?.total ?? 0 }
   }
 
   async findById(id: string) {
