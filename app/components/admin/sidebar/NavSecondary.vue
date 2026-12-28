@@ -20,7 +20,7 @@ defineProps<{
         <SidebarMenuItem v-for="item in items" :key="item.url">
           <SidebarMenuButton
             as-child
-            class="h-10 bg-sidebar rounded-xl shadow-[0_0_3px_rgb(0_0_0/0.18)]"
+            class="h-10 bg-white rounded-xl shadow-[0_0_3px_rgb(0_0_0/0.18)]"
           >
             <a :href="item.url" target="_blank" rel="noopener">
               <component :is="item.icon" />
