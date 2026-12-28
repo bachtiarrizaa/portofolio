@@ -52,11 +52,6 @@ function openDeleteDialog(certification: CertificationResponse) {
   isDeleteOpen.value = true
 }
 
-function onDeleted() {
-  if (certifications.value.length === 1 && page.value > 1) page.value -= 1
-  else fetchCertifications()
-}
-
 onMounted(fetchCertifications)
 </script>
 
@@ -86,6 +81,7 @@ onMounted(fetchCertifications)
       :page-size="perPage"
       :search="debouncedSearch"
       :loading="isLoading"
+      :error="hasError"
     >
       <template #empty>
         <Empty class="border-0 p-6">
@@ -117,7 +113,7 @@ onMounted(fetchCertifications)
     <CertificationDeleteDialog
       v-model:open="isDeleteOpen"
       :certification="deletingCertification"
-      @deleted="onDeleted"
+      @deleted="fetchCertifications"
     />
   </div>
 </template>

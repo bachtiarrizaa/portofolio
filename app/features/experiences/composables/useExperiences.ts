@@ -32,8 +32,15 @@ export function useExperiences() {
 
       if (request !== latestRequest) return
 
-      experiences.value = response.data
       total.value = response.meta?.total ?? response.data.length
+
+      const lastPage = Math.max(1, Math.ceil(total.value / perPage.value))
+      if (page.value > lastPage) {
+        page.value = lastPage
+        return
+      }
+
+      experiences.value = response.data
     } catch (error) {
       if (request !== latestRequest) return
 

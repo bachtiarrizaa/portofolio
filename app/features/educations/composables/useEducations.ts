@@ -31,8 +31,15 @@ export function useEducations() {
       })
       if (request !== latestRequest) return
 
-      educations.value = response.data
       total.value = response.meta?.total ?? response.data.length
+
+      const lastPage = Math.max(1, Math.ceil(total.value / perPage.value))
+      if (page.value > lastPage) {
+        page.value = lastPage
+        return
+      }
+
+      educations.value = response.data
     } catch (error) {
       if (request !== latestRequest) return
 

@@ -52,11 +52,6 @@ function openDeleteDialog(education: EducationResponse) {
   isDeleteOpen.value = true
 }
 
-function onDeleted() {
-  if (educations.value.length === 1 && page.value > 1) page.value -= 1
-  else fetchEducations()
-}
-
 onMounted(fetchEducations)
 </script>
 
@@ -86,6 +81,7 @@ onMounted(fetchEducations)
       :page-size="perPage"
       :search="debouncedSearch"
       :loading="isLoading"
+      :error="hasError"
     >
       <template #empty>
         <Empty class="border-0 p-6">
@@ -117,7 +113,7 @@ onMounted(fetchEducations)
     <EducationDeleteDialog
       v-model:open="isDeleteOpen"
       :education="deletingEducation"
-      @deleted="onDeleted"
+      @deleted="fetchEducations"
     />
   </div>
 </template>
