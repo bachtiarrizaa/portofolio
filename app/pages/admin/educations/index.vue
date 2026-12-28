@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { GraduationCap } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { createEducationColumns, useEducations } from '~/features/educations'
+import type { EducationResponse } from '#shared/types/education'
+import { createEducationColumns, EducationFormDialog, useEducations } from '~/features/educations'
 
 definePageMeta({ layout: 'admin' })
 
@@ -19,7 +21,20 @@ const {
   fetchEducations,
 } = useEducations()
 
-const columns = createEducationColumns()
+const isFormOpen = ref(false)
+const editingEducation = ref<EducationResponse | null>(null)
+
+const columns = createEducationColumns({ onEdit: openEditForm })
+
+function openCreateForm() {
+  editingEducation.value = null
+  isFormOpen.value = true
+}
+
+function openEditForm(education: EducationResponse) {
+  editingEducation.value = education
+  isFormOpen.value = true
+}
 
 onMounted(fetchEducations)
 </script>
@@ -29,7 +44,9 @@ onMounted(fetchEducations)
     <AdminPageHeader
       title="Educations"
       description="Manage the education history shown on your portfolio."
-    />
+    >
+      <Button @click="openCreateForm"> Add education </Button>
+    </AdminPageHeader>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <DataTablePageSize v-model="perPage" />
@@ -62,12 +79,18 @@ onMounted(fetchEducations)
               {{
                 hasError
                   ? 'Something went wrong while loading your education history.'
-                  : 'Your education history will appear here.'
+                  : 'Add your first education to show it on your portfolio.'
               }}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       </template>
     </DataTable>
+
+    <EducationFormDialog
+      v-model:open="isFormOpen"
+      :education="editingEducation"
+      @saved="fetchEducations"
+    />
   </div>
 </template>
