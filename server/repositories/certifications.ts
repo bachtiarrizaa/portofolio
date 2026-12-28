@@ -11,6 +11,7 @@ const certificationColumns = {
   expiresOn: certifications.expiresOn,
   credentialUrl: certifications.credentialUrl,
   credentialFile: certifications.credentialFile,
+  credentialFileName: certifications.credentialFileName,
   createdAt: certifications.createdAt,
   updatedAt: certifications.updatedAt,
 }

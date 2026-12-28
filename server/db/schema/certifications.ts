@@ -12,6 +12,7 @@ export const certifications = pgTable(
     expiresOn: date('expires_on'),
     credentialUrl: text('credential_url'),
     credentialFile: text('credential_file'),
+    credentialFileName: varchar('credential_file_name', { length: 255 }),
     ...timestamps,
   },
   (table) => [check('certifications_date_check', sql`${table.expiresOn} >= ${table.issuedOn}`)],
