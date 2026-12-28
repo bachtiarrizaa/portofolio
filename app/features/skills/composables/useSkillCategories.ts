@@ -1,11 +1,10 @@
 import { refDebounced } from '@vueuse/core'
 import type { ApiSuccess } from '#shared/types/api'
 import type { MoveSkillCategoryDto, SkillCategoryResponse } from '#shared/types/skill-category'
-import { useMockSkillApi } from '../mock-api'
 import { useSkillCategoryMutations } from './useSkillCategoryMutations'
 
 export function useSkillCategories() {
-  const api = useMockSkillApi()
+  const api = useApi()
   const { moveCategory: saveMove } = useSkillCategoryMutations()
 
   const categories = ref<SkillCategoryResponse[]>([])
