@@ -56,6 +56,12 @@ export function useProjects() {
     }
   }
 
+  function showFirstPage() {
+    if (page.value === 1) return fetchProjects()
+
+    page.value = 1
+  }
+
   function toggleFeatured({ id, isFeatured }: ProjectListItem) {
     return toggle(id, 'isFeatured', !isFeatured, () =>
       updateFeatured(id, { isFeatured: !isFeatured }),
@@ -115,6 +121,7 @@ export function useProjects() {
     isLoading,
     hasError,
     fetchProjects,
+    showFirstPage,
     toggleFeatured,
     togglePublished,
   }

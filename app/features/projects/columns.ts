@@ -17,9 +17,11 @@ const emptyCell = () => h('span', { class: 'text-muted-foreground' }, '—')
 export function createProjectColumns({
   onToggleFeatured,
   onTogglePublished,
+  onEdit,
 }: {
   onToggleFeatured: (project: ProjectListItem) => void
   onTogglePublished: (project: ProjectListItem) => void
+  onEdit: (project: ProjectListItem) => void
 }) {
   return columnHelper.columns([
     columnHelper.accessor('title', {
@@ -113,7 +115,10 @@ export function createProjectColumns({
         h(
           'div',
           { class: 'flex justify-center' },
-          h(ProjectRowActions, { title: row.original.title }),
+          h(ProjectRowActions, {
+            title: row.original.title,
+            onEdit: () => onEdit(row.original),
+          }),
         ),
     }),
   ])

@@ -12,6 +12,10 @@ import {
 defineProps<{
   title: string
 }>()
+
+const emit = defineEmits<{
+  edit: []
+}>()
 </script>
 
 <template>
@@ -26,7 +30,7 @@ defineProps<{
         <Eye />
         View detail
       </DropdownMenuItem>
-      <DropdownMenuItem disabled>
+      <DropdownMenuItem @select="emit('edit')">
         <Pencil />
         Edit
       </DropdownMenuItem>

@@ -2,7 +2,8 @@
 import { FolderKanban } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { createProjectColumns, useProjects } from '~/features/projects'
+import type { ProjectListItem } from '#shared/types/project'
+import { createProjectColumns, ProjectFormDialog, useProjects } from '~/features/projects'
 
 definePageMeta({ layout: 'admin' })
 
@@ -18,14 +19,29 @@ const {
   isLoading,
   hasError,
   fetchProjects,
+  showFirstPage,
   toggleFeatured,
   togglePublished,
 } = useProjects()
 
+const isFormOpen = ref(false)
+const editingProject = ref<ProjectListItem | null>(null)
+
 const columns = createProjectColumns({
   onToggleFeatured: toggleFeatured,
   onTogglePublished: togglePublished,
+  onEdit: openEditForm,
 })
+
+function openCreateForm() {
+  editingProject.value = null
+  isFormOpen.value = true
+}
+
+function openEditForm(project: ProjectListItem) {
+  editingProject.value = project
+  isFormOpen.value = true
+}
 
 onMounted(fetchProjects)
 </script>
@@ -33,7 +49,7 @@ onMounted(fetchProjects)
 <template>
   <div class="space-y-4">
     <AdminPageHeader title="Projects" description="Manage the projects shown on your portfolio.">
-      <Button disabled> Add project </Button>
+      <Button @click="openCreateForm"> Add project </Button>
     </AdminPageHeader>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -69,5 +85,12 @@ onMounted(fetchProjects)
         </Empty>
       </template>
     </DataTable>
+
+    <ProjectFormDialog
+      v-model:open="isFormOpen"
+      :project="editingProject"
+      @created="showFirstPage"
+      @updated="fetchProjects"
+    />
   </div>
 </template>
