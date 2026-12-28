@@ -4,6 +4,8 @@ import { sessionRepository, type SessionRepository } from '../repositories/sessi
 import { userRepository, type UserRepository } from '../repositories/users'
 import { jwtService, type JwtService } from '../utils/jwt'
 
+const ROTATION_GRACE_MS = 10_000
+
 type LoginResult = {
   authResponse: AuthResponse
   refreshToken: string
@@ -50,13 +52,15 @@ export class AuthService {
 
     const newSession = await this.sessionRepository.rotate(payload.sessionId, this.sessionExpiry())
 
-    if (newSession) {
-      const { accessToken, refreshToken } = this.signTokens(newSession)
-
-      return { authResponse: { accessToken }, refreshToken }
-    }
+    if (newSession) return this.toRefreshResult(newSession)
 
     const oldSession = await this.sessionRepository.findById(payload.sessionId)
+
+    if (oldSession?.rotatedAt && Date.now() - oldSession.rotatedAt.getTime() < ROTATION_GRACE_MS) {
+      const session = await this.sessionRepository.create(oldSession.userId, this.sessionExpiry())
+
+      return this.toRefreshResult(session)
+    }
 
     if (oldSession?.revokedAt) await this.sessionRepository.revokeAllByUserId(oldSession.userId)
 
@@ -79,6 +83,12 @@ export class AuthService {
 
   private sessionExpiry() {
     return new Date(Date.now() + this.jwtService.refreshMaxAge * 1000)
+  }
+
+  private toRefreshResult(session: { id: string; userId: string }): RefreshResult {
+    const { accessToken, refreshToken } = this.signTokens(session)
+
+    return { authResponse: { accessToken }, refreshToken }
   }
 
   private signTokens(session: { id: string; userId: string }) {
