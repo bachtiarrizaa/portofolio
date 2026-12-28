@@ -4,7 +4,10 @@ export const certificationSchema = z
   .object({
     name: z.string().trim().min(1, 'Certification name is required').max(200),
     issuer: z.string().trim().min(1, 'Issuer name is required').max(200),
-    issuedOn: z.iso.date('Issued date must be YYYY-MM-DD'),
+    issuedOn: z.iso.date({
+      error: (issue) =>
+        issue.input ? 'Issued date must be YYYY-MM-DD' : 'Issued date is required',
+    }),
     expiresOn: z.iso.date('Expiry date must be YYYY-MM-DD').nullable().default(null),
     credentialUrl: z
       .url({ protocol: /^https?$/, error: 'Credential URL must be a valid URL' })
