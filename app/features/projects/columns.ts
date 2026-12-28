@@ -19,11 +19,13 @@ export function createProjectColumns({
   onTogglePublished,
   onView,
   onEdit,
+  onDelete,
 }: {
   onToggleFeatured: (project: ProjectListItem) => void
   onTogglePublished: (project: ProjectListItem) => void
   onView: (project: ProjectListItem) => void
   onEdit: (project: ProjectListItem) => void
+  onDelete: (project: ProjectListItem) => void
 }) {
   return columnHelper.columns([
     columnHelper.accessor('title', {
@@ -122,6 +124,7 @@ export function createProjectColumns({
             title: row.original.title,
             onView: () => onView(row.original),
             onEdit: () => onEdit(row.original),
+            onDelete: () => onDelete(row.original),
           }),
         ),
     }),

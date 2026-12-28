@@ -27,6 +27,10 @@ export function useProjectMutations() {
     return api<ApiSuccess<ProjectResponse>>(`/api/admin/projects/${id}`, { method: 'PUT', body })
   }
 
+  async function deleteProject(id: string) {
+    return api<ApiSuccess<null>>(`/api/admin/projects/${id}`, { method: 'DELETE' })
+  }
+
   async function updateFeatured(id: string, body: UpdateProjectFeaturedDto) {
     return api<ApiSuccess<null>>(`/api/admin/projects/${id}/featured`, { method: 'PUT', body })
   }
@@ -35,5 +39,13 @@ export function useProjectMutations() {
     return api<ApiSuccess<null>>(`/api/admin/projects/${id}/published`, { method: 'PUT', body })
   }
 
-  return { getProject, uploadImage, createProject, updateProject, updateFeatured, updatePublished }
+  return {
+    getProject,
+    uploadImage,
+    createProject,
+    updateProject,
+    deleteProject,
+    updateFeatured,
+    updatePublished,
+  }
 }

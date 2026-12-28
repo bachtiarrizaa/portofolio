@@ -5,6 +5,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import type { ProjectListItem } from '#shared/types/project'
 import {
   createProjectColumns,
+  ProjectDeleteDialog,
   ProjectDetailDialog,
   ProjectFormDialog,
   useProjects,
@@ -32,6 +33,9 @@ const {
 const isFormOpen = ref(false)
 const editingProject = ref<ProjectListItem | null>(null)
 
+const isDeleteOpen = ref(false)
+const deletingProject = ref<ProjectListItem | null>(null)
+
 const isDetailOpen = ref(false)
 const viewingProject = ref<ProjectListItem | null>(null)
 
@@ -40,6 +44,7 @@ const columns = createProjectColumns({
   onTogglePublished: togglePublished,
   onView: openDetail,
   onEdit: openEditForm,
+  onDelete: openDeleteDialog,
 })
 
 function openDetail(project: ProjectListItem) {
@@ -55,6 +60,11 @@ function openCreateForm() {
 function openEditForm(project: ProjectListItem) {
   editingProject.value = project
   isFormOpen.value = true
+}
+
+function openDeleteDialog(project: ProjectListItem) {
+  deletingProject.value = project
+  isDeleteOpen.value = true
 }
 
 onMounted(fetchProjects)
@@ -111,6 +121,12 @@ onMounted(fetchProjects)
       :project="editingProject"
       @created="showFirstPage"
       @updated="fetchProjects"
+    />
+
+    <ProjectDeleteDialog
+      v-model:open="isDeleteOpen"
+      :project="deletingProject"
+      @deleted="fetchProjects"
     />
   </div>
 </template>

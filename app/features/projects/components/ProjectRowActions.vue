@@ -16,6 +16,7 @@ defineProps<{
 const emit = defineEmits<{
   view: []
   edit: []
+  delete: []
 }>()
 </script>
 
@@ -36,7 +37,7 @@ const emit = defineEmits<{
         Edit
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem variant="destructive" disabled>
+      <DropdownMenuItem variant="destructive" @select="emit('delete')">
         <Trash2 />
         Delete
       </DropdownMenuItem>

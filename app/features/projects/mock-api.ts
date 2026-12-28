@@ -13,7 +13,7 @@ import { errorCodes, successCodes } from '#shared/utils/api-codes'
 import { slugify } from '#shared/utils/slugify'
 
 type MockOptions = {
-  method?: 'POST' | 'PUT'
+  method?: 'POST' | 'PUT' | 'DELETE'
   query?: { page?: number; perPage?: number; search?: string }
   body?: CreateProjectDto | UpdateProjectDto | UpdateProjectFeaturedDto | UpdateProjectPublishedDto
 }
@@ -139,6 +139,7 @@ function handle(url: string, { method, query, body }: MockOptions, skills: Skill
   if (!project) throw failure('NOT_FOUND', 'Project not found')
 
   if (!method) return success('DETAIL_DATA', 'Project retrieved', project)
+  if (method === 'DELETE') return deleteProject(project)
   if (!action) return updateProject(project, body as UpdateProjectDto, skills)
 
   Object.assign(project, body)
@@ -202,6 +203,12 @@ function updateProject(
   })
 
   return success('DATA_UPDATED', 'Project updated', project)
+}
+
+function deleteProject(project: ProjectResponse) {
+  projects.splice(projects.indexOf(project), 1)
+
+  return success('DATA_DELETED', 'Project deleted', null)
 }
 
 function withIds(images: CreateProjectDto['images']) {
