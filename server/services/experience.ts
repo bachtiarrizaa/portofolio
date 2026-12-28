@@ -14,15 +14,7 @@ export class ExperienceService {
   ): Promise<{ items: ExperienceResponse[]; meta: PaginationMeta }> {
     const { items, total } = await this.experienceRepository.findPaginated(query)
 
-    return {
-      items,
-      meta: {
-        page: query.page,
-        perPage: query.perPage,
-        total,
-        totalPages: Math.ceil(total / query.perPage),
-      },
-    }
+    return { items, meta: paginationMeta(query, total) }
   }
 
   async getExperienceById(id: string): Promise<ExperienceResponse> {

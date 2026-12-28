@@ -32,7 +32,7 @@ const page = defineModel<number>('page', { required: true })
           v-if="item.type === 'page'"
           :value="item.value"
           :is-active="item.value === page"
-          class="border data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary/90"
+          class="border data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary/90 data-[selected]:focus-visible:ring-3"
         >
           {{ item.value }}
         </PaginationItem>
