@@ -13,6 +13,7 @@ export const authPaths = {
         'MALFORMED_REQUEST',
         'INVALID_CREDENTIALS',
         'VALIDATION_FAILED',
+        'RATE_LIMITED',
       ]),
     },
   },
@@ -21,7 +22,7 @@ export const authPaths = {
       tags: ['Auth'],
       summary: 'Refresh tokens',
       description:
-        'Reads the `refresh_token` cookie and replaces it, then returns a new access token. Reusing an old token revokes every session of the user.',
+        'Reads the `refresh_token` cookie and replaces it, then returns a new access token. An old token can be reused for 10 seconds after it was replaced; reusing it later revokes every session of the user.',
       responses: apiResponses('SUCCESS', refreshResponseSchema, [
         'UNAUTHENTICATED',
         'TOKEN_EXPIRED',

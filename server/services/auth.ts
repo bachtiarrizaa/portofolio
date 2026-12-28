@@ -1,8 +1,13 @@
+import { randomUUID } from 'node:crypto'
 import argon2 from 'argon2'
 import type { AuthResponse, LoginDto, RefreshResponse } from '#shared/types/auth'
 import { sessionRepository, type SessionRepository } from '../repositories/sessions'
 import { userRepository, type UserRepository } from '../repositories/users'
 import { jwtService, type JwtService } from '../utils/jwt'
+import { loginThrottleService, type LoginThrottleService } from './login-throttle'
+
+const ROTATION_GRACE_MS = 10_000
+const dummyPasswordHash = argon2.hash(randomUUID())
 
 type LoginResult = {
   authResponse: AuthResponse
@@ -24,12 +29,20 @@ export class AuthService {
     private readonly userRepository: UserRepository,
     private readonly sessionRepository: SessionRepository,
     private readonly jwtService: JwtService,
+    private readonly loginThrottleService: LoginThrottleService,
   ) {}
 
-  async login(loginDto: LoginDto): Promise<LoginResult | null> {
+  async login(loginDto: LoginDto, ip: string): Promise<LoginResult | null> {
+    await this.loginThrottleService.consume(ip, loginDto.email)
+
     const user = await this.userRepository.findByEmail(loginDto.email)
 
-    if (!user || !(await argon2.verify(user.passwordHash, loginDto.password))) return null
+    const passwordHash = user?.passwordHash ?? (await dummyPasswordHash)
+    const isPasswordValid = await argon2.verify(passwordHash, loginDto.password)
+
+    if (!user || !isPasswordValid) return null
+
+    await this.loginThrottleService.reset(ip, loginDto.email)
 
     const session = await this.sessionRepository.create(user.id, this.sessionExpiry())
     const { accessToken, refreshToken } = this.signTokens(session)
@@ -50,13 +63,15 @@ export class AuthService {
 
     const newSession = await this.sessionRepository.rotate(payload.sessionId, this.sessionExpiry())
 
-    if (newSession) {
-      const { accessToken, refreshToken } = this.signTokens(newSession)
-
-      return { authResponse: { accessToken }, refreshToken }
-    }
+    if (newSession) return this.toRefreshResult(newSession)
 
     const oldSession = await this.sessionRepository.findById(payload.sessionId)
+
+    if (oldSession?.rotatedAt && Date.now() - oldSession.rotatedAt.getTime() < ROTATION_GRACE_MS) {
+      const session = await this.sessionRepository.create(oldSession.userId, this.sessionExpiry())
+
+      return this.toRefreshResult(session)
+    }
 
     if (oldSession?.revokedAt) await this.sessionRepository.revokeAllByUserId(oldSession.userId)
 
@@ -81,6 +96,12 @@ export class AuthService {
     return new Date(Date.now() + this.jwtService.refreshMaxAge * 1000)
   }
 
+  private toRefreshResult(session: { id: string; userId: string }): RefreshResult {
+    const { accessToken, refreshToken } = this.signTokens(session)
+
+    return { authResponse: { accessToken }, refreshToken }
+  }
+
   private signTokens(session: { id: string; userId: string }) {
     return {
       accessToken: this.jwtService.signAccessToken(session.userId, session.id),
@@ -89,4 +110,9 @@ export class AuthService {
   }
 }
 
-export const authService = new AuthService(userRepository, sessionRepository, jwtService)
+export const authService = new AuthService(
+  userRepository,
+  sessionRepository,
+  jwtService,
+  loginThrottleService,
+)

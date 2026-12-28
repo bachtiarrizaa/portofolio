@@ -14,9 +14,13 @@ import { useAuth } from '~/features/auth'
 
 const open = defineModel<boolean>('open', { default: false })
 
-const { logout } = useAuth()
+const { logout, isLoggedIn } = useAuth()
 
 const isLoggingOut = ref(false)
+
+function onOpenChange(value: boolean) {
+  if (!isLoggingOut.value) open.value = value
+}
 
 async function onConfirm() {
   isLoggingOut.value = true
@@ -25,17 +29,18 @@ async function onConfirm() {
     notify.success(await logout())
   } catch (error) {
     notify.error(toApiError(error)?.message ?? 'Something went wrong. Please try again.')
+    if (isLoggedIn.value) return
   } finally {
     isLoggingOut.value = false
-    open.value = false
   }
 
+  open.value = false
   await navigateTo('/admin/login')
 }
 </script>
 
 <template>
-  <AlertDialog v-model:open="open">
+  <AlertDialog :open="open" @update:open="onOpenChange">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>

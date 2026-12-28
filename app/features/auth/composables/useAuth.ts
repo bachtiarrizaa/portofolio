@@ -32,7 +32,7 @@ export function useAuth() {
         accessToken.value = response.data.accessToken
       })
       .catch((error) => {
-        clearSession()
+        if (toApiError(error)?.statusCode === 401) clearSession()
         throw error
       })
       .finally(() => {
@@ -91,12 +91,10 @@ export function useAuth() {
   }
 
   async function logout() {
-    try {
-      const response = await request<ApiSuccess<null>>('/api/auth/logout', { method: 'POST' })
-      return response.message
-    } finally {
-      clearSession()
-    }
+    const response = await request<ApiSuccess<null>>('/api/auth/logout', { method: 'POST' })
+    clearSession()
+
+    return response.message
   }
 
   return {

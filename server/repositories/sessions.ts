@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNotNull, isNull } from 'drizzle-orm'
 import { sessions } from '../db/schema/sessions'
 
 export class SessionRepository {
@@ -25,7 +25,11 @@ export class SessionRepository {
 
   async findById(id: string) {
     const [session] = await db
-      .select({ userId: sessions.userId, revokedAt: sessions.revokedAt })
+      .select({
+        userId: sessions.userId,
+        revokedAt: sessions.revokedAt,
+        rotatedAt: sessions.rotatedAt,
+      })
       .from(sessions)
       .where(eq(sessions.id, id))
       .limit(1)
@@ -39,7 +43,7 @@ export class SessionRepository {
 
       const [oldSession] = await tx
         .update(sessions)
-        .set({ revokedAt: now })
+        .set({ revokedAt: now, rotatedAt: now })
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt), gt(sessions.expiresAt, now)))
         .returning({ userId: sessions.userId })
 
@@ -55,17 +59,34 @@ export class SessionRepository {
   }
 
   async revoke(id: string) {
-    await db
-      .update(sessions)
-      .set({ revokedAt: new Date() })
-      .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)))
+    await db.transaction(async (tx) => {
+      const [session] = await tx
+        .update(sessions)
+        .set({ revokedAt: new Date() })
+        .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)))
+        .returning({ userId: sessions.userId })
+
+      if (!session) return
+
+      await tx
+        .update(sessions)
+        .set({ rotatedAt: null })
+        .where(and(eq(sessions.userId, session.userId), isNotNull(sessions.rotatedAt)))
+    })
   }
 
   async revokeAllByUserId(userId: string) {
-    await db
-      .update(sessions)
-      .set({ revokedAt: new Date() })
-      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+    await db.transaction(async (tx) => {
+      await tx
+        .update(sessions)
+        .set({ revokedAt: new Date() })
+        .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+
+      await tx
+        .update(sessions)
+        .set({ rotatedAt: null })
+        .where(and(eq(sessions.userId, userId), isNotNull(sessions.rotatedAt)))
+    })
   }
 }
 
