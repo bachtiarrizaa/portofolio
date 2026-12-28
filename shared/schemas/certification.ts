@@ -6,7 +6,10 @@ export const certificationSchema = z
     issuer: z.string().trim().min(1, 'Issuer name is required').max(200),
     issuedOn: z.iso.date('Issued date must be YYYY-MM-DD'),
     expiresOn: z.iso.date('Expiry date must be YYYY-MM-DD').nullable().default(null),
-    credentialUrl: z.url('Credential URL must be a valid URL').nullable().default(null),
+    credentialUrl: z
+      .url({ protocol: /^https?$/, error: 'Credential URL must be a valid URL' })
+      .nullable()
+      .default(null),
     credentialFile: z.string().trim().nullable().default(null),
   })
   .refine((data) => !data.expiresOn || data.expiresOn >= data.issuedOn, {
