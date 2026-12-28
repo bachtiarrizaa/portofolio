@@ -32,7 +32,7 @@ export function useAuth() {
         accessToken.value = response.data.accessToken
       })
       .catch((error) => {
-        clearSession()
+        if (toApiError(error)?.statusCode === 401) clearSession()
         throw error
       })
       .finally(() => {
