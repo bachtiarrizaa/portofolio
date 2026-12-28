@@ -6,6 +6,7 @@ import type { CertificationResponse } from '#shared/types/certification'
 import {
   CertificationDeleteDialog,
   CertificationFormDialog,
+  CertificationPreviewDialog,
   createCertificationColumns,
   useCertifications,
 } from '~/features/certifications'
@@ -32,10 +33,19 @@ const editingCertification = ref<CertificationResponse | null>(null)
 const isDeleteOpen = ref(false)
 const deletingCertification = ref<CertificationResponse | null>(null)
 
+const isPreviewOpen = ref(false)
+const previewingCertification = ref<CertificationResponse | null>(null)
+
 const columns = createCertificationColumns({
+  onPreview: openPreview,
   onEdit: openEditForm,
   onDelete: openDeleteDialog,
 })
+
+function openPreview(certification: CertificationResponse) {
+  previewingCertification.value = certification
+  isPreviewOpen.value = true
+}
 
 function openCreateForm() {
   editingCertification.value = null
@@ -103,6 +113,11 @@ onMounted(fetchCertifications)
         </Empty>
       </template>
     </DataTable>
+
+    <CertificationPreviewDialog
+      v-model:open="isPreviewOpen"
+      :certification="previewingCertification"
+    />
 
     <CertificationFormDialog
       v-model:open="isFormOpen"

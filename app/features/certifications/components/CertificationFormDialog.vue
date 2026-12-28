@@ -15,7 +15,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useCertificationMutations } from '../composables/useCertificationMutations'
-import { certificationFormSchema, toCertificationFormValues } from '../form'
+import { createCertificationFormSchema, toCertificationFormValues } from '../form'
 
 const props = defineProps<{
   certification?: CertificationResponse | null
@@ -28,16 +28,22 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false })
 
 const { createCertification, updateCertification } = useCertificationMutations()
+const { getFileError, uploadFile } = useUpload()
 
 const form = reactive(toCertificationFormValues())
 
 const maxExpiryYear = new Date().getFullYear() + 20
 
+const isUploading = ref(false)
+let uploaded: { file: File; path: string } | null = null
+
 const isEdit = computed(() => !!props.certification)
 
 const { fieldErrors, isSubmitting, submit, clearErrors } = useFormSubmit(
-  certificationFormSchema,
-  async (data) => {
+  createCertificationFormSchema(getFileError),
+  async ({ file, ...data }) => {
+    if (file) data.credentialFile = await uploadOnce(file)
+
     const response = props.certification
       ? await updateCertification(props.certification.id, data)
       : await createCertification(data)
@@ -48,12 +54,38 @@ const { fieldErrors, isSubmitting, submit, clearErrors } = useFormSubmit(
   },
 )
 
+const fileErrors = computed(() => {
+  const fileError = getFileError(form.file)
+
+  return fileError ? [fileError] : (fieldErrors.value.file ?? fieldErrors.value.credentialFile)
+})
+
+watch([() => form.file, () => form.credentialFile], () => {
+  fieldErrors.value = { ...fieldErrors.value, file: undefined, credentialFile: undefined }
+})
+
 watch(open, (value) => {
   if (!value) return
 
   Object.assign(form, toCertificationFormValues(props.certification))
+  uploaded = null
   clearErrors()
 })
+
+async function uploadOnce(file: File) {
+  if (uploaded?.file === file) return uploaded.path
+
+  isUploading.value = true
+
+  try {
+    const path = await uploadFile(file)
+    uploaded = { file, path }
+
+    return path
+  } finally {
+    isUploading.value = false
+  }
+}
 
 function onOpenChange(value: boolean) {
   if (!isSubmitting.value) open.value = value
@@ -155,6 +187,19 @@ function onSubmit() {
               :aria-invalid="!!fieldErrors.credentialUrl || undefined"
             />
             <FieldError :errors="fieldErrors.credentialUrl" />
+          </Field>
+
+          <Field :data-invalid="!!fileErrors?.length || undefined">
+            <FieldLabel for="certification-file">Certificate file</FieldLabel>
+            <FileUpload
+              id="certification-file"
+              v-model:file="form.file"
+              v-model:path="form.credentialFile"
+              :file-name="form.credentialFileName ?? 'Certificate file'"
+              :disabled="isSubmitting"
+              :uploading="isUploading"
+              :errors="fileErrors"
+            />
           </Field>
         </FieldGroup>
 

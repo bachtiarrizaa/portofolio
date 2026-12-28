@@ -8,9 +8,13 @@ import {
   certificationRepository,
   type CertificationRepository,
 } from '../repositories/certifications'
+import { uploadService, type UploadService } from './upload'
 
 export class CertificationService {
-  constructor(private readonly certificationRepository: CertificationRepository) {}
+  constructor(
+    private readonly certificationRepository: CertificationRepository,
+    private readonly uploadService: UploadService,
+  ) {}
 
   async getCertifications(
     query: ListQuery,
@@ -39,6 +43,8 @@ export class CertificationService {
   async createCertification(
     createCertificationDto: CreateCertificationDto,
   ): Promise<CertificationResponse> {
+    await this.ensureFileExists(createCertificationDto.credentialFile)
+
     return this.certificationRepository.create(createCertificationDto)
   }
 
@@ -46,9 +52,19 @@ export class CertificationService {
     id: string,
     updateCertificationDto: UpdateCertificationDto,
   ): Promise<CertificationResponse> {
+    const previous = await this.getCertificationById(id)
+
+    if (updateCertificationDto.credentialFile !== previous.credentialFile) {
+      await this.ensureFileExists(updateCertificationDto.credentialFile)
+    }
+
     const certification = await this.certificationRepository.update(id, updateCertificationDto)
 
     if (!certification) throw apiError('NOT_FOUND', 'Certification not found')
+
+    if (previous.credentialFile !== certification.credentialFile) {
+      await this.deleteUnusedFile(previous.credentialFile)
+    }
 
     return certification
   }
@@ -57,7 +73,23 @@ export class CertificationService {
     const deleted = await this.certificationRepository.delete(id)
 
     if (!deleted) throw apiError('NOT_FOUND', 'Certification not found')
+
+    await this.deleteUnusedFile(deleted.credentialFile)
+  }
+
+  private async ensureFileExists(path: string | null) {
+    if (!path || (await this.uploadService.certificateExists(path))) return
+
+    throw apiError('VALIDATION_FAILED', 'Validation failed', {
+      credentialFile: ['Certificate file not found. Please upload it again.'],
+    })
+  }
+
+  private async deleteUnusedFile(path: string | null) {
+    if (!path || (await this.certificationRepository.isCredentialFileUsed(path))) return
+
+    await this.uploadService.deleteCertificate(path)
   }
 }
 
-export const certificationService = new CertificationService(certificationRepository)
+export const certificationService = new CertificationService(certificationRepository, uploadService)
