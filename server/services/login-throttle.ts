@@ -6,18 +6,24 @@ import {
 const WINDOW_MS = 15 * 60 * 1000
 const MAX_ATTEMPTS_PER_IP = 5
 const MAX_ATTEMPTS_PER_EMAIL = 20
+const MAX_ATTEMPTS_PER_DEVICE = 20
 
 export class LoginThrottleService {
   constructor(private readonly loginThrottleRepository: LoginThrottleRepository) {}
 
-  async consume(ip: string, email: string): Promise<void> {
+  async consume(ip: string, email: string, deviceId: string | null): Promise<void> {
     await this.loginThrottleRepository.deleteExpired()
     await this.hit(this.ipKey(ip), MAX_ATTEMPTS_PER_IP)
-    await this.hit(this.emailKey(email), MAX_ATTEMPTS_PER_EMAIL)
+
+    if (deviceId) await this.hit(this.deviceKey(deviceId), MAX_ATTEMPTS_PER_DEVICE)
+    else await this.hit(this.emailKey(email), MAX_ATTEMPTS_PER_EMAIL)
   }
 
-  async reset(ip: string, email: string): Promise<void> {
-    await this.loginThrottleRepository.deleteByKeys([this.ipKey(ip), this.emailKey(email)])
+  async reset(ip: string, email: string, deviceId: string | null): Promise<void> {
+    await this.loginThrottleRepository.deleteByKeys([
+      this.ipKey(ip),
+      deviceId ? this.deviceKey(deviceId) : this.emailKey(email),
+    ])
   }
 
   private async hit(key: string, maxAttempts: number) {
@@ -39,6 +45,10 @@ export class LoginThrottleService {
 
   private emailKey(email: string) {
     return `email:${email}`
+  }
+
+  private deviceKey(deviceId: string) {
+    return `device:${deviceId}`
   }
 }
 
