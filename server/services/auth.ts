@@ -3,6 +3,7 @@ import type { AuthResponse, LoginDto, RefreshResponse } from '#shared/types/auth
 import { sessionRepository, type SessionRepository } from '../repositories/sessions'
 import { userRepository, type UserRepository } from '../repositories/users'
 import { jwtService, type JwtService } from '../utils/jwt'
+import { loginThrottleService, type LoginThrottleService } from './login-throttle'
 
 const ROTATION_GRACE_MS = 10_000
 
@@ -26,12 +27,17 @@ export class AuthService {
     private readonly userRepository: UserRepository,
     private readonly sessionRepository: SessionRepository,
     private readonly jwtService: JwtService,
+    private readonly loginThrottleService: LoginThrottleService,
   ) {}
 
-  async login(loginDto: LoginDto): Promise<LoginResult | null> {
+  async login(loginDto: LoginDto, ip: string): Promise<LoginResult | null> {
+    await this.loginThrottleService.consume(ip, loginDto.email)
+
     const user = await this.userRepository.findByEmail(loginDto.email)
 
     if (!user || !(await argon2.verify(user.passwordHash, loginDto.password))) return null
+
+    await this.loginThrottleService.reset(ip, loginDto.email)
 
     const session = await this.sessionRepository.create(user.id, this.sessionExpiry())
     const { accessToken, refreshToken } = this.signTokens(session)
@@ -99,4 +105,9 @@ export class AuthService {
   }
 }
 
-export const authService = new AuthService(userRepository, sessionRepository, jwtService)
+export const authService = new AuthService(
+  userRepository,
+  sessionRepository,
+  jwtService,
+  loginThrottleService,
+)

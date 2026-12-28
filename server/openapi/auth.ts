@@ -13,6 +13,7 @@ export const authPaths = {
         'MALFORMED_REQUEST',
         'INVALID_CREDENTIALS',
         'VALIDATION_FAILED',
+        'RATE_LIMITED',
       ]),
     },
   },

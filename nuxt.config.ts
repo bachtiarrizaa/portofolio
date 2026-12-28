@@ -24,6 +24,7 @@ export default defineNuxtConfig({
     jwtRefreshSecret: '',
     jwtAccessMaxAgeMinutes: 15,
     jwtRefreshMaxAgeDays: 7,
+    trustProxy: false,
   },
   hooks: {
     // Dipasang lewat hook supaya error handler bawaan Nuxt tetap ada untuk halaman.
