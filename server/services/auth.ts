@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import argon2 from 'argon2'
 import type { AuthResponse, LoginDto, RefreshResponse } from '#shared/types/auth'
 import { sessionRepository, type SessionRepository } from '../repositories/sessions'
@@ -6,6 +7,7 @@ import { jwtService, type JwtService } from '../utils/jwt'
 import { loginThrottleService, type LoginThrottleService } from './login-throttle'
 
 const ROTATION_GRACE_MS = 10_000
+const dummyPasswordHash = argon2.hash(randomUUID())
 
 type LoginResult = {
   authResponse: AuthResponse
@@ -35,7 +37,10 @@ export class AuthService {
 
     const user = await this.userRepository.findByEmail(loginDto.email)
 
-    if (!user || !(await argon2.verify(user.passwordHash, loginDto.password))) return null
+    const passwordHash = user?.passwordHash ?? (await dummyPasswordHash)
+    const isPasswordValid = await argon2.verify(passwordHash, loginDto.password)
+
+    if (!user || !isPasswordValid) return null
 
     await this.loginThrottleService.reset(ip, loginDto.email)
 
