@@ -23,15 +23,7 @@ export class CertificationService {
   ): Promise<{ items: CertificationResponse[]; meta: PaginationMeta }> {
     const { items, total } = await this.certificationRepository.findAll(query)
 
-    return {
-      items,
-      meta: {
-        page: query.page,
-        perPage: query.perPage,
-        total,
-        totalPages: Math.ceil(total / query.perPage),
-      },
-    }
+    return { items, meta: paginationMeta(query, total) }
   }
 
   async getCertificationById(id: string): Promise<CertificationResponse> {

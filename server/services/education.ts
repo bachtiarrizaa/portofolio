@@ -14,15 +14,7 @@ export class EducationService {
   ): Promise<{ items: EducationResponse[]; meta: PaginationMeta }> {
     const { items, total } = await this.educationRepository.findAll(query)
 
-    return {
-      items,
-      meta: {
-        page: query.page,
-        perPage: query.perPage,
-        total,
-        totalPages: Math.ceil(total / query.perPage),
-      },
-    }
+    return { items, meta: paginationMeta(query, total) }
   }
 
   async getEducationById(id: string): Promise<EducationResponse> {

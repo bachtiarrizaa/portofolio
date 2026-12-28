@@ -24,12 +24,7 @@ export class SkillCategoryService {
 
     return {
       items: await this.withSkills(items),
-      meta: {
-        page: query.page,
-        perPage: query.perPage,
-        total,
-        totalPages: Math.ceil(total / query.perPage),
-      },
+      meta: paginationMeta(query, total),
     }
   }
 
