@@ -25,9 +25,12 @@ export default defineNuxtConfig({
     jwtAccessMaxAgeMinutes: 15,
     jwtRefreshMaxAgeDays: 7,
     trustProxy: false,
+    uploadDir: '',
+    public: {
+      maxUploadSizeMb: 5,
+    },
   },
   hooks: {
-    // Dipasang lewat hook supaya error handler bawaan Nuxt tetap ada untuk halaman.
     'nitro:init'(nitro) {
       nitro.options.errorHandler = [apiErrorHandler, nitro.options.errorHandler].flat()
     },
