@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { MoreHorizontal, Pencil } from '@lucide/vue'
+import { MoreHorizontal, Pencil, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
 const emit = defineEmits<{
   edit: []
+  delete: []
 }>()
 </script>
 
@@ -25,6 +27,11 @@ const emit = defineEmits<{
       <DropdownMenuItem @select="emit('edit')">
         <Pencil />
         Edit
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" @select="emit('delete')">
+        <Trash2 />
+        Delete
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

@@ -3,7 +3,12 @@ import { GraduationCap } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import type { EducationResponse } from '#shared/types/education'
-import { createEducationColumns, EducationFormDialog, useEducations } from '~/features/educations'
+import {
+  createEducationColumns,
+  EducationDeleteDialog,
+  EducationFormDialog,
+  useEducations,
+} from '~/features/educations'
 
 definePageMeta({ layout: 'admin' })
 
@@ -24,7 +29,13 @@ const {
 const isFormOpen = ref(false)
 const editingEducation = ref<EducationResponse | null>(null)
 
-const columns = createEducationColumns({ onEdit: openEditForm })
+const isDeleteOpen = ref(false)
+const deletingEducation = ref<EducationResponse | null>(null)
+
+const columns = createEducationColumns({
+  onEdit: openEditForm,
+  onDelete: openDeleteDialog,
+})
 
 function openCreateForm() {
   editingEducation.value = null
@@ -34,6 +45,16 @@ function openCreateForm() {
 function openEditForm(education: EducationResponse) {
   editingEducation.value = education
   isFormOpen.value = true
+}
+
+function openDeleteDialog(education: EducationResponse) {
+  deletingEducation.value = education
+  isDeleteOpen.value = true
+}
+
+function onDeleted() {
+  if (educations.value.length === 1 && page.value > 1) page.value -= 1
+  else fetchEducations()
 }
 
 onMounted(fetchEducations)
@@ -91,6 +112,12 @@ onMounted(fetchEducations)
       v-model:open="isFormOpen"
       :education="editingEducation"
       @saved="fetchEducations"
+    />
+
+    <EducationDeleteDialog
+      v-model:open="isDeleteOpen"
+      :education="deletingEducation"
+      @deleted="onDeleted"
     />
   </div>
 </template>

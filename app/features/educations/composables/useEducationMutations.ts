@@ -22,5 +22,11 @@ export function useEducationMutations() {
     })
   }
 
-  return { createEducation, updateEducation }
+  async function deleteEducation(id: string) {
+    return api<ApiSuccess<null>>(`/api/admin/educations/${id}`, {
+      method: 'DELETE',
+    })
+  }
+
+  return { createEducation, updateEducation, deleteEducation }
 }

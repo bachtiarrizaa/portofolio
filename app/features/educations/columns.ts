@@ -8,8 +8,10 @@ const columnHelper = createColumnHelper<DataTableFeatures, EducationResponse>()
 
 export function createEducationColumns({
   onEdit,
+  onDelete,
 }: {
   onEdit: (education: EducationResponse) => void
+  onDelete: (education: EducationResponse) => void
 }) {
   return columnHelper.columns([
     columnHelper.accessor('institution', {
@@ -41,7 +43,10 @@ export function createEducationColumns({
         h(
           'div',
           { class: 'flex justify-center' },
-          h(EducationRowActions, { onEdit: () => onEdit(row.original) }),
+          h(EducationRowActions, {
+            onEdit: () => onEdit(row.original),
+            onDelete: () => onDelete(row.original),
+          }),
         ),
     }),
   ])
