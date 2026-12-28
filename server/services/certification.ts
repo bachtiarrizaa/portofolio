@@ -10,6 +10,8 @@ import {
 } from '../repositories/certifications'
 import { uploadService, type UploadService } from './upload'
 
+const UNUSED_FILE_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
 export class CertificationService {
   constructor(
     private readonly certificationRepository: CertificationRepository,
@@ -56,15 +58,12 @@ export class CertificationService {
 
     if (updateCertificationDto.credentialFile !== previous.credentialFile) {
       await this.ensureFileExists(updateCertificationDto.credentialFile)
+      await this.releaseFile(previous.credentialFile)
     }
 
     const certification = await this.certificationRepository.update(id, updateCertificationDto)
 
     if (!certification) throw apiError('NOT_FOUND', 'Certification not found')
-
-    if (previous.credentialFile !== certification.credentialFile) {
-      await this.deleteUnusedFile(previous.credentialFile)
-    }
 
     return certification
   }
@@ -74,7 +73,19 @@ export class CertificationService {
 
     if (!deleted) throw apiError('NOT_FOUND', 'Certification not found')
 
-    await this.deleteUnusedFile(deleted.credentialFile)
+    await this.releaseFile(deleted.credentialFile)
+  }
+
+  async deleteUnusedFiles(): Promise<void> {
+    try {
+      const paths = await this.uploadService.findCertificatesOlderThan(
+        new Date(Date.now() - UNUSED_FILE_MAX_AGE_MS),
+      )
+
+      for (const path of paths) await this.deleteUnusedFile(path)
+    } catch (error) {
+      console.error('Failed to delete unused certificate files', error)
+    }
   }
 
   private async ensureFileExists(path: string | null) {
@@ -85,8 +96,12 @@ export class CertificationService {
     })
   }
 
-  private async deleteUnusedFile(path: string | null) {
-    if (!path || (await this.certificationRepository.isCredentialFileUsed(path))) return
+  private async releaseFile(path: string | null) {
+    if (path) await this.uploadService.touchCertificate(path)
+  }
+
+  private async deleteUnusedFile(path: string) {
+    if (await this.certificationRepository.isCredentialFileUsed(path)) return
 
     await this.uploadService.deleteCertificate(path)
   }
