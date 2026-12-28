@@ -91,12 +91,10 @@ export function useAuth() {
   }
 
   async function logout() {
-    try {
-      const response = await request<ApiSuccess<null>>('/api/auth/logout', { method: 'POST' })
-      return response.message
-    } finally {
-      clearSession()
-    }
+    const response = await request<ApiSuccess<null>>('/api/auth/logout', { method: 'POST' })
+    clearSession()
+
+    return response.message
   }
 
   return {
