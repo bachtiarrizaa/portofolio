@@ -27,6 +27,10 @@ const { deleteCertification } = useCertificationMutations()
 
 const isDeleting = ref(false)
 
+function onOpenChange(value: boolean) {
+  if (!isDeleting.value) open.value = value
+}
+
 async function onConfirm() {
   if (!props.certification) return
 
@@ -46,7 +50,7 @@ async function onConfirm() {
 </script>
 
 <template>
-  <AlertDialog v-model:open="open">
+  <AlertDialog :open="open" @update:open="onOpenChange">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>Delete this certification?</AlertDialogTitle>

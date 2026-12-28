@@ -27,6 +27,10 @@ const { deleteExperience } = useExperienceMutations()
 
 const isDeleting = ref(false)
 
+function onOpenChange(value: boolean) {
+  if (!isDeleting.value) open.value = value
+}
+
 async function onConfirm() {
   if (!props.experience) return
 
@@ -46,7 +50,7 @@ async function onConfirm() {
 </script>
 
 <template>
-  <AlertDialog v-model:open="open">
+  <AlertDialog :open="open" @update:open="onOpenChange">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>Delete this experience?</AlertDialogTitle>
