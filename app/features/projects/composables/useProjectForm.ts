@@ -30,6 +30,21 @@ export function useProjectForm(save: (data: z.output<typeof projectFormSchema>) 
     ),
   )
 
+  watch(
+    () => form.value.coverImage,
+    () => clearError('coverImage'),
+  )
+
+  watch(
+    () => form.value.images.map((image) => image.key).join(),
+    () => clearError('images'),
+  )
+
+  function clearError(field: 'coverImage' | 'images') {
+    const { [field]: _, ...errors } = fieldErrors.value
+    fieldErrors.value = errors
+  }
+
   function reset(project?: ProjectResponse | null) {
     form.value = toProjectFormValues(project)
     savedValues.value = JSON.stringify(form.value)
