@@ -1,0 +1,21 @@
+CREATE TABLE "projects" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"title" text NOT NULL,
+	"slug" text NOT NULL,
+	"role" varchar(100),
+	"summary" text,
+	"problem" text,
+	"solution" text,
+	"result" text,
+	"cover_image" text,
+	"demo_url" text,
+	"repo_url" text,
+	"started_on" date,
+	"finished_on" date,
+	"is_published" boolean DEFAULT false NOT NULL,
+	"is_featured" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "projects_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "projects_date_check" CHECK ("projects"."finished_on" >= "projects"."started_on")
+);
