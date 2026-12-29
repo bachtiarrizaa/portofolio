@@ -1,11 +1,10 @@
 import { refDebounced } from '@vueuse/core'
 import type { ApiSuccess } from '#shared/types/api'
 import type { ProjectListItem } from '#shared/types/project'
-import { useMockProjectApi } from '../mock-api'
 import { useProjectMutations } from './useProjectMutations'
 
 export function useProjects() {
-  const api = useMockProjectApi()
+  const api = useApi()
   const { updateFeatured, updatePublished } = useProjectMutations()
 
   const projects = ref<ProjectListItem[]>([])

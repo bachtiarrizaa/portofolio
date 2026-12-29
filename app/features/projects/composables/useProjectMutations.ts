@@ -6,17 +6,17 @@ import type {
   UpdateProjectFeaturedDto,
   UpdateProjectPublishedDto,
 } from '#shared/types/project'
-import { mockUploadImage, useMockProjectApi } from '../mock-api'
 
 export function useProjectMutations() {
-  const api = useMockProjectApi()
+  const api = useApi()
+  const { uploadFile } = useUpload()
 
   async function getProject(id: string) {
     return api<ApiSuccess<ProjectResponse>>(`/api/admin/projects/${id}`)
   }
 
   async function uploadImage(file: File) {
-    return mockUploadImage(file)
+    return uploadFile(file, '/api/admin/uploads/projects')
   }
 
   async function createProject(body: CreateProjectDto) {

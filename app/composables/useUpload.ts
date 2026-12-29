@@ -18,11 +18,11 @@ export function useUpload() {
     return file.size > maxSizeMb * 1024 * 1024 ? `File must be ${maxSizeMb} MB or smaller` : null
   }
 
-  async function uploadFile(file: File) {
+  async function uploadFile(file: File, url = '/api/admin/uploads') {
     const body = new FormData()
     body.append('file', file)
 
-    const response = await api<ApiSuccess<UploadResponse>>('/api/admin/uploads', {
+    const response = await api<ApiSuccess<UploadResponse>>(url, {
       method: 'POST',
       body,
     })
