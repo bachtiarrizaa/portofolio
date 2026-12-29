@@ -78,6 +78,27 @@
       "when": 1798452233187,
       "tag": "0010_create_skills",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798548353862,
+      "tag": "0011_create_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798548355604,
+      "tag": "0012_create_project_skills",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798548357331,
+      "tag": "0013_create_project_images",
+      "breakpoints": true
     }
   ]
 }

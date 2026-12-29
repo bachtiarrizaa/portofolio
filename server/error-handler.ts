@@ -14,14 +14,6 @@ const defaultErrors: Record<number, { code: ErrorCode; message: string }> = {
 const duplicateError = { code: 'CONFLICT', message: 'Data already exists' } as const
 const internalError = { code: 'INTERNAL_ERROR', message: 'Internal server error' } as const
 
-const UNIQUE_VIOLATION = '23505'
-
-function isUniqueViolation(error: unknown): boolean {
-  if (!(error instanceof Error)) return false
-
-  return ('code' in error && error.code === UNIQUE_VIOLATION) || isUniqueViolation(error.cause)
-}
-
 export default defineNitroErrorHandler((error, event) => {
   if (!event.path.startsWith('/api/')) return
 

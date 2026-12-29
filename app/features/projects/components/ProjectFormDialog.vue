@@ -75,12 +75,12 @@ const {
 } = useProjectForm(async ({ coverImage, images, ...data }) => {
   const body = {
     ...data,
-    coverImage: coverImage && (await getImagePath(coverImage)),
+    coverImage: coverImage && (await getImagePath(coverImage, 'coverImage')),
     images: [] as { image: string; caption: string | null }[],
   }
 
   for (const image of images) {
-    body.images.push({ image: await getImagePath(image), caption: image.caption })
+    body.images.push({ image: await getImagePath(image, 'images'), caption: image.caption })
   }
 
   const response = props.project
@@ -124,13 +124,21 @@ watch(open, async (value) => {
   }
 })
 
-async function getImagePath({ file, path }: ProjectFormImage) {
+async function getImagePath({ file, path }: ProjectFormImage, field: 'coverImage' | 'images') {
   if (!file) return path!
 
-  const uploadedPath = uploadedPaths.get(file) ?? (await uploadImage(file))
-  uploadedPaths.set(file, uploadedPath)
+  try {
+    const uploadedPath = uploadedPaths.get(file) ?? (await uploadImage(file))
+    uploadedPaths.set(file, uploadedPath)
 
-  return uploadedPath
+    return uploadedPath
+  } catch (error) {
+    const apiError = toApiError(error)
+    if (!apiError?.errors?.file) throw error
+
+    const errors = { [field]: apiError.errors.file.map((message) => `${file.name}: ${message}`) }
+    throw Object.assign(new Error(apiError.message), { data: { ...apiError, errors } })
+  }
 }
 
 watch(step, () => body.value?.scrollTo({ top: 0 }))

@@ -14,6 +14,13 @@ export const certificatePathSchema = z
     'Certificate file must be an uploaded file',
   )
 
+export const projectImagePathSchema = z
+  .string()
+  .regex(
+    /^\/uploads\/projects\/[0-9a-f-]{36}\.(jpg|png|webp)$/,
+    'Project image must be an uploaded image',
+  )
+
 export const uploadResponseSchema = z.object({
   path: z.string(),
 })

@@ -27,9 +27,17 @@ export class SkillService {
   }
 
   async deleteSkill(id: string): Promise<void> {
-    const deleted = await this.skillRepository.delete(id)
+    try {
+      const deleted = await this.skillRepository.delete(id)
 
-    if (!deleted) throw apiError('NOT_FOUND', 'Skill not found')
+      if (!deleted) throw apiError('NOT_FOUND', 'Skill not found')
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        throw apiError('SKILL_IN_USE', 'Remove this skill from its projects first')
+      }
+
+      throw error
+    }
   }
 
   private async ensureNameAvailable(name: string, ignoredId?: string) {

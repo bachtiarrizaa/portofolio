@@ -2,7 +2,7 @@ import { uploadService } from '../../../services/upload'
 
 export default defineEventHandler(async (event) => {
   const name = getRouterParam(event, 'name')
-  const file = await uploadService.getCertificate(`/uploads/certificates/${name}`)
+  const file = await uploadService.getFile(`/uploads/certificates/${name}`)
 
   if (!file) throw createError({ statusCode: 404, message: 'File not found' })
 
