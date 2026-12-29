@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { skillResponseSchema } from './skill'
+import { projectImagePathSchema } from './upload'
 
 export const MAX_PROJECT_IMAGES = 10
 
 const projectImageSchema = z.object({
-  image: z.string().min(1),
+  image: projectImagePathSchema,
   caption: z.string().trim().max(150).nullable().default(null),
 })
 
@@ -32,7 +33,7 @@ export const projectSchema = z
     problem: z.string().trim().nullable().default(null),
     solution: z.string().trim().nullable().default(null),
     result: z.string().trim().nullable().default(null),
-    coverImage: z.string().min(1).nullable().default(null),
+    coverImage: projectImagePathSchema.nullable().default(null),
     images: z
       .array(projectImageSchema)
       .max(MAX_PROJECT_IMAGES, `Up to ${MAX_PROJECT_IMAGES} images`)

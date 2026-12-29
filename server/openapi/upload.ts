@@ -34,4 +34,33 @@ export const uploadPaths = {
       ]),
     },
   },
+  '/api/admin/uploads/projects': {
+    post: {
+      tags: ['Uploads'],
+      security: [{ bearerAuth: [] }],
+      summary: 'Upload project image',
+      description:
+        `Accepts a JPG, PNG, or WebP up to ${maxSizeMb} MB. ` +
+        'Send the returned path as `coverImage` or in `images` when saving a project.',
+      requestBody: {
+        required: true,
+        content: {
+          'multipart/form-data': {
+            schema: {
+              type: 'object',
+              required: ['file'],
+              properties: { file: { type: 'string', format: 'binary' } },
+            },
+          },
+        },
+      },
+      responses: apiResponses('DATA_CREATED', uploadResponseSchema, [
+        'MALFORMED_REQUEST',
+        'UNAUTHENTICATED',
+        'TOKEN_EXPIRED',
+        'PAYLOAD_TOO_LARGE',
+        'VALIDATION_FAILED',
+      ]),
+    },
+  },
 }

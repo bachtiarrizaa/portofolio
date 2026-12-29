@@ -70,18 +70,17 @@ export class CertificationService {
 
   async deleteUnusedFiles(): Promise<void> {
     try {
-      const paths = await this.uploadService.findCertificatesOlderThan(
-        new Date(Date.now() - UNUSED_FILE_MAX_AGE_MS),
-      )
+      const date = new Date(Date.now() - UNUSED_FILE_MAX_AGE_MS)
+      const paths = await this.uploadService.findFilesOlderThan('certificates', date)
 
-      for (const path of paths) await this.deleteUnusedFile(path)
+      for (const path of paths) await this.deleteUnusedFile(path, date)
     } catch (error) {
       console.error('Failed to delete unused certificate files', error)
     }
   }
 
   private async ensureFileExists(path: string | null) {
-    if (!path || (await this.uploadService.certificateExists(path))) return
+    if (!path || (await this.uploadService.reserveFile(path))) return
 
     throw apiError('VALIDATION_FAILED', 'Validation failed', {
       credentialFile: ['Certificate file not found. Please upload it again.'],
@@ -89,13 +88,13 @@ export class CertificationService {
   }
 
   private async releaseFile(path: string | null) {
-    if (path) await this.uploadService.touchCertificate(path)
+    if (path) await this.uploadService.touchFile(path)
   }
 
-  private async deleteUnusedFile(path: string) {
+  private async deleteUnusedFile(path: string, date: Date) {
     if (await this.certificationRepository.isCredentialFileUsed(path)) return
 
-    await this.uploadService.deleteCertificate(path)
+    await this.uploadService.deleteFileOlderThan(path, date)
   }
 }
 

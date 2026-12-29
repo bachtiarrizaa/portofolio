@@ -1,10 +1,27 @@
 import { randomUUID } from 'node:crypto'
 import { utimes } from 'node:fs/promises'
 import { join } from 'node:path'
-import { certificatePathSchema, uploadMimeTypes } from '#shared/schemas/upload'
+import {
+  certificatePathSchema,
+  projectImagePathSchema,
+  uploadMimeTypes,
+} from '#shared/schemas/upload'
 import type { UploadExtension, UploadResponse } from '#shared/types/upload'
 import { detectFileExtension } from '../utils/file-type'
 import { getUploadDir } from '../utils/upload-dir'
+
+const uploadFolders = {
+  certificates: {
+    pathSchema: certificatePathSchema,
+    message: 'File must be a PDF, JPG, PNG, or WebP',
+  },
+  projects: {
+    pathSchema: projectImagePathSchema,
+    message: 'File must be a JPG, PNG, or WebP',
+  },
+}
+
+type UploadFolder = keyof typeof uploadFolders
 
 type StoredFile = {
   content: Buffer
@@ -12,23 +29,21 @@ type StoredFile = {
 }
 
 export class UploadService {
-  async saveCertificate(content: Buffer): Promise<UploadResponse> {
-    const extension = detectFileExtension(content)
+  async saveFile(folder: UploadFolder, content: Buffer): Promise<UploadResponse> {
+    const { pathSchema, message } = uploadFolders[folder]
+    const path = `/uploads/${folder}/${randomUUID()}.${detectFileExtension(content)}`
 
-    if (!extension) {
-      throw apiError('VALIDATION_FAILED', 'Validation failed', {
-        file: ['File must be a PDF, JPG, PNG, or WebP'],
-      })
+    if (!pathSchema.safeParse(path).success) {
+      throw apiError('VALIDATION_FAILED', 'Validation failed', { file: [message] })
     }
 
-    const path = `/uploads/certificates/${randomUUID()}.${extension}`
     await this.storage().setItemRaw(this.toKey(path), content)
 
     return { path }
   }
 
-  async getCertificate(path: string): Promise<StoredFile | null> {
-    if (!certificatePathSchema.safeParse(path).success) return null
+  async getFile(path: string): Promise<StoredFile | null> {
+    if (!this.isUploadPath(path)) return null
 
     const content = await this.storage().getItemRaw<Buffer>(this.toKey(path))
 
@@ -43,17 +58,25 @@ export class UploadService {
     return { content, mimeType: uploadMimeTypes[extension] }
   }
 
-  async certificateExists(path: string): Promise<boolean> {
+  async fileExists(path: string): Promise<boolean> {
     return this.storage().hasItem(this.toKey(path))
   }
 
-  async findCertificatesOlderThan(date: Date): Promise<string[]> {
-    const keys = await this.storage().getKeys('certificates')
+  async reserveFile(path: string): Promise<boolean> {
+    if (!(await this.fileExists(path))) return false
+
+    await this.touchFile(path)
+
+    return this.fileExists(path)
+  }
+
+  async findFilesOlderThan(folder: UploadFolder, date: Date): Promise<string[]> {
+    const keys = await this.storage().getKeys(folder)
     const paths: string[] = []
 
     for (const key of keys) {
       const path = `/uploads/${key.replace(':', '/')}`
-      if (!certificatePathSchema.safeParse(path).success) continue
+      if (!this.isUploadPath(path)) continue
 
       const { mtime } = await this.storage().getMeta(key)
       if (mtime && mtime < date) paths.push(path)
@@ -62,8 +85,8 @@ export class UploadService {
     return paths
   }
 
-  async touchCertificate(path: string): Promise<void> {
-    if (!certificatePathSchema.safeParse(path).success) return
+  async touchFile(path: string): Promise<void> {
+    if (!this.isUploadPath(path)) return
 
     const now = new Date()
 
@@ -74,16 +97,23 @@ export class UploadService {
     }
   }
 
-  async deleteCertificate(path: string): Promise<void> {
-    if (!certificatePathSchema.safeParse(path).success) return
+  async deleteFileOlderThan(path: string, date: Date): Promise<void> {
+    if (!this.isUploadPath(path)) return
 
     try {
+      const { mtime } = await this.storage().getMeta(this.toKey(path))
+      if (!mtime || mtime >= date) return
+
       await this.storage().removeItem(this.toKey(path))
 
-      if (await this.certificateExists(path)) throw new Error('File still exists')
+      if (await this.fileExists(path)) throw new Error('File still exists')
     } catch (error) {
       console.error(`Failed to delete ${path}`, error)
     }
+  }
+
+  private isUploadPath(path: string) {
+    return Object.values(uploadFolders).some(({ pathSchema }) => pathSchema.safeParse(path).success)
   }
 
   private storage() {

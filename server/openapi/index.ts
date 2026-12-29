@@ -3,6 +3,7 @@ import { certificationPaths } from './certification'
 import { educationPaths } from './education'
 import { experiencePaths } from './experience'
 import { profilePaths } from './profile'
+import { projectPaths } from './project'
 import { skillPaths } from './skill'
 import { skillCategoryPaths } from './skill-category'
 import { uploadPaths } from './upload'
@@ -21,6 +22,7 @@ export const openApiDocument = {
     { name: 'Certifications', description: 'Certificates and credentials' },
     { name: 'Skill Categories', description: 'Groups of skills' },
     { name: 'Skills', description: 'Skills in a category' },
+    { name: 'Projects', description: 'Portfolio projects' },
     { name: 'Uploads', description: 'File uploads' },
   ],
   components: {
@@ -36,6 +38,7 @@ export const openApiDocument = {
     ...certificationPaths,
     ...skillCategoryPaths,
     ...skillPaths,
+    ...projectPaths,
     ...uploadPaths,
   },
 }

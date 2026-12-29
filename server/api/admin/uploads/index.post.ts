@@ -3,7 +3,7 @@ import { uploadService } from '../../../services/upload'
 
 export default defineEventHandler(async (event) => {
   const content = await readUploadedFile(event)
-  const upload = await uploadService.saveCertificate(content)
+  const upload = await uploadService.saveFile('certificates', content)
 
   event.waitUntil(certificationService.deleteUnusedFiles())
 

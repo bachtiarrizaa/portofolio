@@ -48,6 +48,7 @@ export const skillPaths = {
         'UNAUTHENTICATED',
         'TOKEN_EXPIRED',
         'NOT_FOUND',
+        'SKILL_IN_USE',
       ]),
     },
   },
