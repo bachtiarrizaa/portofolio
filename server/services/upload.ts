@@ -21,6 +21,8 @@ const uploadFolders = {
   },
 }
 
+const UNUSED_FILE_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
 type UploadFolder = keyof typeof uploadFolders
 
 type StoredFile = {
@@ -109,6 +111,22 @@ export class UploadService {
       if (await this.fileExists(path)) throw new Error('File still exists')
     } catch (error) {
       console.error(`Failed to delete ${path}`, error)
+    }
+  }
+
+  async deleteUnusedFiles(
+    folder: UploadFolder,
+    isUsed: (path: string) => Promise<boolean>,
+  ): Promise<void> {
+    try {
+      const date = new Date(Date.now() - UNUSED_FILE_MAX_AGE_MS)
+      const paths = await this.findFilesOlderThan(folder, date)
+
+      for (const path of paths) {
+        if (!(await isUsed(path))) await this.deleteFileOlderThan(path, date)
+      }
+    } catch (error) {
+      console.error(`Failed to delete unused ${folder} files`, error)
     }
   }
 

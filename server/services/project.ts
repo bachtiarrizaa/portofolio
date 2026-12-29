@@ -11,7 +11,6 @@ import type {
 import { projectRepository, type ProjectRepository } from '../repositories/projects'
 import { uploadService, type UploadService } from './upload'
 
-const UNUSED_FILE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 const MAX_SAVE_ATTEMPTS = 3
 
 type ProjectFiles = {
@@ -103,14 +102,9 @@ export class ProjectService {
   }
 
   async deleteUnusedFiles(): Promise<void> {
-    try {
-      const date = new Date(Date.now() - UNUSED_FILE_MAX_AGE_MS)
-      const paths = await this.uploadService.findFilesOlderThan('projects', date)
-
-      for (const path of paths) await this.deleteUnusedFile(path, date)
-    } catch (error) {
-      console.error('Failed to delete unused project files', error)
-    }
+    await this.uploadService.deleteUnusedFiles('projects', (path) =>
+      this.projectRepository.isImageUsed(path),
+    )
   }
 
   private async withSkills<T extends { id: string }>(projects: T[]) {
@@ -185,12 +179,6 @@ export class ProjectService {
 
   private async releaseFiles(paths: string[]) {
     await Promise.all(paths.map((path) => this.uploadService.touchFile(path)))
-  }
-
-  private async deleteUnusedFile(path: string, date: Date) {
-    if (await this.projectRepository.isImageUsed(path)) return
-
-    await this.uploadService.deleteFileOlderThan(path, date)
   }
 }
 
