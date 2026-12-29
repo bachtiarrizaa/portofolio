@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ImagePlus } from '@lucide/vue'
+import { imageMimeTypes } from '#shared/schemas/upload'
 
 const props = defineProps<{
   id: string
@@ -41,7 +42,7 @@ function onDrop(event: DragEvent) {
       ref="input"
       type="file"
       class="hidden"
-      accept="image/jpeg,image/png,image/webp"
+      :accept="imageMimeTypes.join(',')"
       :multiple="multiple"
       :disabled="disabled"
       @change="onChange"

@@ -24,7 +24,6 @@ import { useImagePicker } from '../composables/useImagePicker'
 import { useProjectForm } from '../composables/useProjectForm'
 import { useProjectMutations } from '../composables/useProjectMutations'
 import { useSkillOptions } from '../composables/useSkillOptions'
-import type { ProjectFormImage } from '../form'
 import ProjectDetailsStep from './ProjectDetailsStep.vue'
 import ProjectMediaStep from './ProjectMediaStep.vue'
 import ProjectPublishStep from './ProjectPublishStep.vue'
@@ -42,7 +41,7 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { default: false })
 
-const { getProject, uploadImage, createProject, updateProject } = useProjectMutations()
+const { getProject, createProject, updateProject } = useProjectMutations()
 const {
   categories,
   isLoading: skillsLoading,
@@ -50,8 +49,7 @@ const {
   fetchSkillOptions,
 } = useSkillOptions()
 
-const { pickImages, releaseImages } = useImagePicker()
-const uploadedPaths = new Map<File, string>()
+const { pickImages, getImagePath, releaseImages } = useImagePicker()
 
 const loadedProject = ref<ProjectResponse | null>(null)
 const isLoadingProject = ref(false)
@@ -98,7 +96,6 @@ watch(open, async (value) => {
   const request = ++latestOpen
   isLoadingProject.value = false
   releaseImages()
-  uploadedPaths.clear()
   if (!value) return
 
   loadedProject.value = null
@@ -123,23 +120,6 @@ watch(open, async (value) => {
     open.value = false
   }
 })
-
-async function getImagePath({ file, path }: ProjectFormImage, field: 'coverImage' | 'images') {
-  if (!file) return path!
-
-  try {
-    const uploadedPath = uploadedPaths.get(file) ?? (await uploadImage(file))
-    uploadedPaths.set(file, uploadedPath)
-
-    return uploadedPath
-  } catch (error) {
-    const apiError = toApiError(error)
-    if (!apiError?.errors?.file) throw error
-
-    const errors = { [field]: apiError.errors.file.map((message) => `${file.name}: ${message}`) }
-    throw Object.assign(new Error(apiError.message), { data: { ...apiError, errors } })
-  }
-}
 
 watch(step, () => body.value?.scrollTo({ top: 0 }))
 

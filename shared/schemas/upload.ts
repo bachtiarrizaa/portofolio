@@ -7,6 +7,12 @@ export const uploadMimeTypes = {
   webp: 'image/webp',
 } as const
 
+export const imageMimeTypes: string[] = [
+  uploadMimeTypes.jpg,
+  uploadMimeTypes.png,
+  uploadMimeTypes.webp,
+]
+
 export const certificatePathSchema = z
   .string()
   .regex(

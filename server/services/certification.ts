@@ -10,8 +10,6 @@ import {
 } from '../repositories/certifications'
 import { uploadService, type UploadService } from './upload'
 
-const UNUSED_FILE_MAX_AGE_MS = 24 * 60 * 60 * 1000
-
 export class CertificationService {
   constructor(
     private readonly certificationRepository: CertificationRepository,
@@ -69,14 +67,9 @@ export class CertificationService {
   }
 
   async deleteUnusedFiles(): Promise<void> {
-    try {
-      const date = new Date(Date.now() - UNUSED_FILE_MAX_AGE_MS)
-      const paths = await this.uploadService.findFilesOlderThan('certificates', date)
-
-      for (const path of paths) await this.deleteUnusedFile(path, date)
-    } catch (error) {
-      console.error('Failed to delete unused certificate files', error)
-    }
+    await this.uploadService.deleteUnusedFiles('certificates', (path) =>
+      this.certificationRepository.isCredentialFileUsed(path),
+    )
   }
 
   private async ensureFileExists(path: string | null) {
@@ -89,12 +82,6 @@ export class CertificationService {
 
   private async releaseFile(path: string | null) {
     if (path) await this.uploadService.touchFile(path)
-  }
-
-  private async deleteUnusedFile(path: string, date: Date) {
-    if (await this.certificationRepository.isCredentialFileUsed(path)) return
-
-    await this.uploadService.deleteFileOlderThan(path, date)
   }
 }
 
